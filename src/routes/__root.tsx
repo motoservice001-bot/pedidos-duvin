@@ -77,12 +77,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Painel Wix — Pedidos e Clientes" },
+      { title: "Du Vin — Pedidos e Clientes" },
       { name: "description", content: "Painel administrativo integrado ao Wix para consultar pedidos recentes e clientes da loja." },
-      { property: "og:title", content: "Painel Wix — Pedidos e Clientes" },
-      { property: "og:description", content: "Consulte pedidos recentes e detalhes dos clientes da sua loja Wix." },
+      { property: "og:title", content: "Du Vin — Pedidos e Clientes" },
+      { property: "og:description", content: "Painel administrativo integrado ao Wix para consultar pedidos recentes e clientes da loja." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Du Vin — Pedidos e Clientes" },
+      { name: "twitter:description", content: "Painel administrativo integrado ao Wix para consultar pedidos recentes e clientes da loja." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3bd0ad36-dbaa-4276-bf8d-c2b02e706ac6/id-preview-65f7209e--b37909a3-82e6-4d9f-a643-da94e3413ee4.lovable.app-1782935507104.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3bd0ad36-dbaa-4276-bf8d-c2b02e706ac6/id-preview-65f7209e--b37909a3-82e6-4d9f-a643-da94e3413ee4.lovable.app-1782935507104.png" },
     ],
     links: [
       {
