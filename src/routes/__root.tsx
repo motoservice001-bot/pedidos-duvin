@@ -77,14 +77,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Painel Wix — Pedidos e Clientes" },
+      { name: "description", content: "Painel administrativo integrado ao Wix para consultar pedidos recentes e clientes da loja." },
+      { property: "og:title", content: "Painel Wix — Pedidos e Clientes" },
+      { property: "og:description", content: "Consulte pedidos recentes e detalhes dos clientes da sua loja Wix." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
