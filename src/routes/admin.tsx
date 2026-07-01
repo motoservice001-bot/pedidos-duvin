@@ -205,9 +205,11 @@ function AdminPage() {
 
 function OrdersTable({
   orders,
+  siteId,
   onOpen,
 }: {
   orders: WixOrderSummary[];
+  siteId?: string;
   onOpen: (id: string) => void;
 }) {
   if (orders.length === 0) {
