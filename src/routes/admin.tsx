@@ -174,8 +174,10 @@ function AdminPage() {
             ) : (
               <OrdersTable
                 orders={ordersQ.data?.orders ?? []}
+                siteId={selectedSite}
                 onOpen={(id) => navigate({ search: { ...search, order: id } })}
               />
+
             )}
           </CardContent>
         </Card>
