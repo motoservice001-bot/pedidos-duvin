@@ -244,7 +244,7 @@ function OrdersTable({
             <TableCell>
               <div className="flex items-center gap-2">
                 <Badge variant={statusVariant(o.paymentStatus)}>{o.paymentStatus}</Badge>
-                <PaymentDetailsPopover order={o} />
+                <PaymentDetailsPopover order={o} siteId={siteId} />
               </div>
             </TableCell>
             <TableCell className="text-right">{o.total}</TableCell>
