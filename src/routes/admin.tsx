@@ -251,9 +251,41 @@ function OrdersTable({
   );
 }
 
-function PaymentDetailsPopover({ order }: { order: WixOrderSummary }) {
+function paymentTypeLabel(method: string, offline: boolean) {
+  const m = method.toLowerCase();
+  if (offline) return "À vista (offline)";
+  if (m.includes("pix")) return "PIX — à vista";
+  if (m.includes("boleto")) return "Boleto — à vista";
+  if (m.includes("cart") || m.includes("card") || m.includes("credit") || m.includes("débito") || m.includes("debit")) {
+    // Wix API não retorna número de parcelas; sinalizamos como não informado.
+    return m.includes("débito") || m.includes("debit") ? "Débito — à vista" : "Crédito (parcelamento não informado)";
+  }
+  if (m.includes("cash") || m.includes("dinheiro")) return "Dinheiro — à vista";
+  return method;
+}
+
+function PaymentDetailsPopover({
+  order,
+  siteId,
+}: {
+  order: WixOrderSummary;
+  siteId?: string;
+}) {
+  const [open, setOpen] = useState(false);
   const p = order.payment;
-  const rows: Array<[string, string | undefined]> = [
+  const getPaymentsFn = useServerFn(getOrderPayments);
+  const paymentsQ = useQuery({
+    queryKey: ["wix", "payments", siteId, order.id],
+    queryFn: () => getPaymentsFn({ data: { siteId: siteId!, orderId: order.id } }),
+    enabled: Boolean(open && siteId),
+    staleTime: 60_000,
+  });
+
+  const finRows: Array<[string, string | undefined]> = [
+    ["Subtotal", p.subtotalFormatted],
+    ["Frete", p.shippingFormatted],
+    ["Impostos", p.taxFormatted],
+    ["Desconto", p.discountFormatted ? `- ${p.discountFormatted}` : undefined],
     ["Pago", p.paid?.formattedAmount],
     ["Autorizado", p.authorized?.formattedAmount],
     ["Pendente", p.pending?.formattedAmount],
@@ -265,11 +297,11 @@ function PaymentDetailsPopover({ order }: { order: WixOrderSummary }) {
     ["Líquido (menos taxas)", p.totalMinusPlatformFees?.formattedAmount],
     ["Saldo em aberto", p.balance?.formattedAmount],
   ];
-  const visible = rows.filter(([, v]) => v && v !== "R$0,00" && v !== "0" && v !== "0.00");
-  const shown = visible.length > 0 ? visible : rows.slice(0, 2);
+  const isZero = (v?: string) => !v || v === "R$0,00" || v === "0" || v === "0.00" || v === "- R$0,00";
+  const shownFin = finRows.filter(([label, v]) => label === "Subtotal" || !isZero(v));
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -284,20 +316,123 @@ function PaymentDetailsPopover({ order }: { order: WixOrderSummary }) {
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-72"
+        className="w-96 max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Pagamento</p>
-            <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              Pagamento do pedido
+            </p>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
               <Badge variant={statusVariant(p.status)}>{p.status}</Badge>
               <span className="text-xs text-muted-foreground">Canal: {p.channel}</span>
             </div>
           </div>
-          <div className="border-t pt-3">
+
+          <section>
+            <h4 className="mb-2 text-sm font-semibold">Forma de pagamento</h4>
+            {paymentsQ.isLoading && <Skeleton className="h-14 w-full" />}
+            {paymentsQ.isError && (
+              <p className="text-xs text-destructive">
+                {(paymentsQ.error as Error).message}
+              </p>
+            )}
+            {paymentsQ.data && paymentsQ.data.payments.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                Nenhuma transação registrada para este pedido.
+              </p>
+            )}
+            <ul className="space-y-2">
+              {paymentsQ.data?.payments.map((tx) => (
+                <li key={tx.id} className="rounded-md border p-2 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-medium">{tx.method}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {paymentTypeLabel(tx.method, tx.offline)}
+                      </div>
+                    </div>
+                    <div className="whitespace-nowrap text-right">
+                      <div className="font-semibold">{tx.amount}</div>
+                      <Badge variant={statusVariant(tx.status)} className="mt-1">
+                        {tx.status}
+                      </Badge>
+                    </div>
+                  </div>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    {tx.brand && (
+                      <>
+                        <dt>Bandeira</dt>
+                        <dd className="text-right capitalize text-foreground">{tx.brand}</dd>
+                      </>
+                    )}
+                    {tx.lastFour && (
+                      <>
+                        <dt>Final</dt>
+                        <dd className="text-right text-foreground">•••• {tx.lastFour}</dd>
+                      </>
+                    )}
+                    {tx.provider && (
+                      <>
+                        <dt>Provedor</dt>
+                        <dd className="text-right text-foreground">{tx.provider}</dd>
+                      </>
+                    )}
+                    <dt>Modalidade</dt>
+                    <dd className="text-right text-foreground">
+                      {tx.offline ? "Offline" : "Online"}
+                    </dd>
+                    {tx.chargebacksCount > 0 && (
+                      <>
+                        <dt>Chargebacks</dt>
+                        <dd className="text-right text-foreground">{tx.chargebacksCount}</dd>
+                      </>
+                    )}
+                    {tx.gatewayTransactionId && (
+                      <>
+                        <dt>ID gateway</dt>
+                        <dd className="truncate text-right font-mono text-foreground" title={tx.gatewayTransactionId}>
+                          {tx.gatewayTransactionId.slice(0, 10)}…
+                        </dd>
+                      </>
+                    )}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {(p.discountFormatted || (p.discountNames?.length ?? 0) > 0 || p.couponCode) && (
+            <section>
+              <h4 className="mb-2 text-sm font-semibold">Desconto aplicado</h4>
+              <div className="rounded-md border p-2 text-sm">
+                {p.discountFormatted && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Valor</span>
+                    <span className="font-medium">- {p.discountFormatted}</span>
+                  </div>
+                )}
+                {p.couponCode && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Cupom</span>
+                    <span className="font-mono">{p.couponCode}</span>
+                  </div>
+                )}
+                {p.discountNames && p.discountNames.length > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Promoção</span>
+                    <span>{p.discountNames.join(", ")}</span>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          <section>
+            <h4 className="mb-2 text-sm font-semibold">Movimentação financeira</h4>
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-              {shown.map(([label, value]) => (
+              {shownFin.map(([label, value]) => (
                 <div key={label} className="contents">
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="text-right font-medium">{value ?? "—"}</dd>
@@ -308,12 +443,32 @@ function PaymentDetailsPopover({ order }: { order: WixOrderSummary }) {
                 <dd className="text-right font-semibold">{p.totalFormatted}</dd>
               </div>
             </dl>
-          </div>
+          </section>
+
+          {paymentsQ.data && paymentsQ.data.refunds.length > 0 && (
+            <section>
+              <h4 className="mb-2 text-sm font-semibold">Reembolsos</h4>
+              <ul className="space-y-1 text-sm">
+                {paymentsQ.data.refunds.map((r) => (
+                  <li key={r.id} className="flex items-start justify-between gap-2 rounded-md border p-2">
+                    <div>
+                      <div className="font-medium">{r.amount}</div>
+                      {r.reason && (
+                        <div className="text-xs text-muted-foreground">{r.reason}</div>
+                      )}
+                    </div>
+                    <Badge variant={statusVariant(r.status)}>{r.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </PopoverContent>
     </Popover>
   );
 }
+
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
