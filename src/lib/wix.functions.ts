@@ -106,6 +106,16 @@ function mapOrder(o: any): WixOrderSummary {
   const bs = o.balanceSummary ?? {};
   const totalFormatted =
     o.priceSummary?.total?.formattedAmount ?? o.priceSummary?.total?.amount ?? "—";
+  const discountAmount =
+    o.priceSummary?.discount?.formattedAmount ??
+    o.priceSummary?.discount?.amount ??
+    undefined;
+  const discountNames = (o.appliedDiscounts ?? [])
+    .map((d: any) => d.coupon?.name ?? d.merchantDiscount?.name ?? d.discountRule?.name)
+    .filter(Boolean);
+  const couponCode = (o.appliedDiscounts ?? [])
+    .map((d: any) => d.coupon?.code)
+    .filter(Boolean)[0];
   return {
     id: o.id,
     number: o.number ?? o.id?.slice(0, 8),
@@ -132,9 +142,18 @@ function mapOrder(o: any): WixOrderSummary {
       totalMinusPlatformFees: bs.totalMinusPlatformFees,
       currency: o.currency ?? "",
       totalFormatted,
+      subtotalFormatted:
+        o.priceSummary?.subtotal?.formattedAmount ?? o.priceSummary?.subtotal?.amount,
+      shippingFormatted:
+        o.priceSummary?.shipping?.formattedAmount ?? o.priceSummary?.shipping?.amount,
+      taxFormatted: o.priceSummary?.tax?.formattedAmount ?? o.priceSummary?.tax?.amount,
+      discountFormatted: discountAmount,
+      discountNames,
+      couponCode,
     },
   };
 }
+
 
 
 export const listOrders = createServerFn({ method: "GET" })
