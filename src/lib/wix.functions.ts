@@ -63,6 +63,28 @@ export const listSites = createServerFn({ method: "GET" }).handler(async () => {
   return { sites };
 });
 
+export interface WixMoney {
+  amount: string;
+  formattedAmount: string;
+}
+
+export interface WixPaymentInfo {
+  status: string;
+  channel: string;
+  paid?: WixMoney;
+  authorized?: WixMoney;
+  refunded?: WixMoney;
+  pending?: WixMoney;
+  pendingRefund?: WixMoney;
+  chargeback?: WixMoney;
+  chargebackReversal?: WixMoney;
+  balance?: WixMoney;
+  platformFees?: WixMoney;
+  totalMinusPlatformFees?: WixMoney;
+  currency: string;
+  totalFormatted: string;
+}
+
 export interface WixOrderSummary {
   id: string;
   number: string;
@@ -74,12 +96,16 @@ export interface WixOrderSummary {
   currency: string;
   buyerEmail: string;
   buyerName: string;
+  payment: WixPaymentInfo;
 }
 
 function mapOrder(o: any): WixOrderSummary {
   const contact = o.billingInfo?.contactDetails ?? o.recipientInfo?.contactDetails ?? {};
   const first = contact.firstName ?? "";
   const last = contact.lastName ?? "";
+  const bs = o.balanceSummary ?? {};
+  const totalFormatted =
+    o.priceSummary?.total?.formattedAmount ?? o.priceSummary?.total?.amount ?? "—";
   return {
     id: o.id,
     number: o.number ?? o.id?.slice(0, 8),
@@ -87,12 +113,29 @@ function mapOrder(o: any): WixOrderSummary {
     status: o.status ?? "UNKNOWN",
     paymentStatus: o.paymentStatus ?? "UNKNOWN",
     fulfillmentStatus: o.fulfillmentStatus ?? "UNKNOWN",
-    total: o.priceSummary?.total?.formattedAmount ?? o.priceSummary?.total?.amount ?? "—",
+    total: totalFormatted,
     currency: o.currency ?? "",
     buyerEmail: o.buyerInfo?.email ?? contact.email ?? "—",
     buyerName: `${first} ${last}`.trim() || "—",
+    payment: {
+      status: o.paymentStatus ?? "UNKNOWN",
+      channel: o.channelInfo?.type ?? "—",
+      paid: bs.paid,
+      authorized: bs.authorized,
+      refunded: bs.refunded,
+      pending: bs.pending,
+      pendingRefund: bs.pendingRefund,
+      chargeback: bs.chargeback,
+      chargebackReversal: bs.chargebackReversal,
+      balance: bs.balance,
+      platformFees: bs.platformFees,
+      totalMinusPlatformFees: bs.totalMinusPlatformFees,
+      currency: o.currency ?? "",
+      totalFormatted,
+    },
   };
 }
+
 
 export const listOrders = createServerFn({ method: "GET" })
   .inputValidator((data) =>
