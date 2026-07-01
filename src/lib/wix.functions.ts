@@ -83,6 +83,12 @@ export interface WixPaymentInfo {
   totalMinusPlatformFees?: WixMoney;
   currency: string;
   totalFormatted: string;
+  subtotalFormatted?: string;
+  shippingFormatted?: string;
+  taxFormatted?: string;
+  discountFormatted?: string;
+  discountNames?: string[];
+  couponCode?: string;
 }
 
 export interface WixOrderSummary {
