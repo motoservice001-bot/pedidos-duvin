@@ -245,6 +245,70 @@ function OrdersTable({
   );
 }
 
+function PaymentDetailsPopover({ order }: { order: WixOrderSummary }) {
+  const p = order.payment;
+  const rows: Array<[string, string | undefined]> = [
+    ["Pago", p.paid?.formattedAmount],
+    ["Autorizado", p.authorized?.formattedAmount],
+    ["Pendente", p.pending?.formattedAmount],
+    ["Reembolsado", p.refunded?.formattedAmount],
+    ["Reembolso pendente", p.pendingRefund?.formattedAmount],
+    ["Chargeback", p.chargeback?.formattedAmount],
+    ["Reversão chargeback", p.chargebackReversal?.formattedAmount],
+    ["Taxas da plataforma", p.platformFees?.formattedAmount],
+    ["Líquido (menos taxas)", p.totalMinusPlatformFees?.formattedAmount],
+    ["Saldo em aberto", p.balance?.formattedAmount],
+  ];
+  const visible = rows.filter(([, v]) => v && v !== "R$0,00" && v !== "0" && v !== "0.00");
+  const shown = visible.length > 0 ? visible : rows.slice(0, 2);
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={(e) => e.stopPropagation()}
+          aria-label="Ver detalhes do pagamento"
+          title="Detalhes do pagamento"
+        >
+          <CreditCard className="h-4 w-4" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-72"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">Pagamento</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <Badge variant={statusVariant(p.status)}>{p.status}</Badge>
+              <span className="text-xs text-muted-foreground">Canal: {p.channel}</span>
+            </div>
+          </div>
+          <div className="border-t pt-3">
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+              {shown.map(([label, value]) => (
+                <div key={label} className="contents">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="text-right font-medium">{value ?? "—"}</dd>
+                </div>
+              ))}
+              <div className="contents">
+                <dt className="text-muted-foreground">Total do pedido</dt>
+                <dd className="text-right font-semibold">{p.totalFormatted}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
