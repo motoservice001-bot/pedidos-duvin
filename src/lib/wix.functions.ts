@@ -83,6 +83,12 @@ export interface WixPaymentInfo {
   totalMinusPlatformFees?: WixMoney;
   currency: string;
   totalFormatted: string;
+  subtotalFormatted?: string;
+  shippingFormatted?: string;
+  taxFormatted?: string;
+  discountFormatted?: string;
+  discountNames?: string[];
+  couponCode?: string;
 }
 
 export interface WixOrderSummary {
@@ -106,6 +112,16 @@ function mapOrder(o: any): WixOrderSummary {
   const bs = o.balanceSummary ?? {};
   const totalFormatted =
     o.priceSummary?.total?.formattedAmount ?? o.priceSummary?.total?.amount ?? "—";
+  const discountAmount =
+    o.priceSummary?.discount?.formattedAmount ??
+    o.priceSummary?.discount?.amount ??
+    undefined;
+  const discountNames = (o.appliedDiscounts ?? [])
+    .map((d: any) => d.coupon?.name ?? d.merchantDiscount?.name ?? d.discountRule?.name)
+    .filter(Boolean);
+  const couponCode = (o.appliedDiscounts ?? [])
+    .map((d: any) => d.coupon?.code)
+    .filter(Boolean)[0];
   return {
     id: o.id,
     number: o.number ?? o.id?.slice(0, 8),
@@ -132,9 +148,18 @@ function mapOrder(o: any): WixOrderSummary {
       totalMinusPlatformFees: bs.totalMinusPlatformFees,
       currency: o.currency ?? "",
       totalFormatted,
+      subtotalFormatted:
+        o.priceSummary?.subtotal?.formattedAmount ?? o.priceSummary?.subtotal?.amount,
+      shippingFormatted:
+        o.priceSummary?.shipping?.formattedAmount ?? o.priceSummary?.shipping?.amount,
+      taxFormatted: o.priceSummary?.tax?.formattedAmount ?? o.priceSummary?.tax?.amount,
+      discountFormatted: discountAmount,
+      discountNames,
+      couponCode,
     },
   };
 }
+
 
 
 export const listOrders = createServerFn({ method: "GET" })
@@ -166,4 +191,90 @@ export const getOrder = createServerFn({ method: "GET" })
       siteId: data.siteId,
     });
     return { order: res.order ?? res };
+  });
+
+export interface WixTransactionPayment {
+  id: string;
+  method: string;
+  provider?: string;
+  status: string;
+  amount: string;
+  offline: boolean;
+  brand?: string;
+  lastFour?: string;
+  createdDate?: string;
+  gatewayTransactionId?: string;
+  chargebacksCount: number;
+  giftCardId?: string;
+}
+
+export interface WixTransactionRefund {
+  id: string;
+  createdDate?: string;
+  amount: string;
+  status: string;
+  reason?: string;
+}
+
+export interface WixOrderPayments {
+  payments: WixTransactionPayment[];
+  refunds: WixTransactionRefund[];
+}
+
+export const getOrderPayments = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z.object({ siteId: z.string().min(1), orderId: z.string().min(1) }).parse(data),
+  )
+  .handler(async ({ data }): Promise<WixOrderPayments> => {
+    const res = await wixFetch(
+      `/ecom/v1/payments/orders/${encodeURIComponent(data.orderId)}`,
+      { method: "GET", siteId: data.siteId },
+    );
+    const t = res.orderTransactions ?? {};
+    const payments: WixTransactionPayment[] = (t.payments ?? []).map((p: any) => {
+      const r = p.regularPaymentDetails;
+      const g = p.giftcardPaymentDetails;
+      if (r) {
+        return {
+          id: p.id,
+          method:
+            r.paymentMethodName?.buyerLanguageName ??
+            r.paymentMethodName?.siteLanguageName ??
+            r.paymentMethod ??
+            "—",
+          provider: r.paymentProvider,
+          status: r.status ?? p.status ?? "UNKNOWN",
+          amount: p.amount?.formattedAmount ?? p.amount?.amount ?? "—",
+          offline: Boolean(r.offlinePayment),
+          brand: r.creditCardDetails?.brand,
+          lastFour: r.creditCardDetails?.lastFourDigits,
+          createdDate: p.createdDate,
+          gatewayTransactionId: r.gatewayTransactionId ?? r.providerTransactionId,
+          chargebacksCount: (r.chargebacks ?? []).length,
+        };
+      }
+      return {
+        id: p.id,
+        method: "Gift Card",
+        status: p.status ?? "UNKNOWN",
+        amount: p.amount?.formattedAmount ?? p.amount?.amount ?? "—",
+        offline: false,
+        createdDate: p.createdDate,
+        chargebacksCount: 0,
+        giftCardId: g?.giftCardPaymentId,
+      };
+    });
+    const refunds: WixTransactionRefund[] = (t.refunds ?? []).map((r: any) => ({
+      id: r.id,
+      createdDate: r.createdDate,
+      amount:
+        r.summary?.refunded?.formattedAmount ??
+        r.summary?.requestedRefund?.formattedAmount ??
+        "—",
+      status:
+        r.summary?.pending ? "PENDING" :
+        (r.transactions?.[0]?.refundStatus ?? "UNKNOWN"),
+      reason: r.details?.reason,
+    }));
+    return { payments, refunds };
   });
