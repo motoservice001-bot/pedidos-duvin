@@ -232,7 +232,10 @@ function OrdersTable({
               <Badge variant={statusVariant(o.status)}>{o.status}</Badge>
             </TableCell>
             <TableCell>
-              <Badge variant={statusVariant(o.paymentStatus)}>{o.paymentStatus}</Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant={statusVariant(o.paymentStatus)}>{o.paymentStatus}</Badge>
+                <PaymentDetailsPopover order={o} />
+              </div>
             </TableCell>
             <TableCell className="text-right">{o.total}</TableCell>
           </TableRow>
