@@ -31,6 +31,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CreditCard } from "lucide-react";
 
 const searchSchema = z.object({
   site: z.string().optional(),
