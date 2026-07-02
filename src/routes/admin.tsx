@@ -9,6 +9,7 @@ import {
   listOrders,
   getOrder,
   getOrderPayments,
+  type WixClientError,
   type WixOrderSummary,
 } from "@/lib/wix.functions";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,18 @@ function formatDate(iso: string) {
   }
 }
 
+function WixErrorNotice({ error, siteId }: { error: WixClientError; siteId?: string }) {
+  return (
+    <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm">
+      <p className="font-medium text-destructive">{error.message}</p>
+      <p className="mt-1 text-muted-foreground">{error.detail}</p>
+      {siteId && (
+        <p className="mt-2 font-mono text-xs text-muted-foreground">Site: {siteId}</p>
+      )}
+    </div>
+  );
+}
+
 function AdminPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -112,6 +125,22 @@ function AdminPage() {
     queryFn: () => getOrderFn({ data: { siteId: selectedSite!, orderId: search.order! } }),
     enabled: Boolean(selectedSite && search.order),
   });
+
+  const ordersError = ordersQ.data?.error ?? (ordersQ.isError
+    ? {
+        code: "request_failed" as const,
+        message: "Falha ao carregar pedidos.",
+        detail: (ordersQ.error as Error).message,
+      }
+    : null);
+
+  const orderError = orderQ.data?.error ?? (orderQ.isError
+    ? {
+        code: "request_failed" as const,
+        message: "Falha ao carregar o pedido.",
+        detail: (orderQ.error as Error).message,
+      }
+    : null);
 
   const closeSheet = () => navigate({ search: { ...search, order: undefined } });
 
@@ -160,18 +189,14 @@ function AdminPage() {
                 Falha ao carregar sites: {(sitesQ.error as Error).message}
               </p>
             )}
-            {ordersQ.isError && (
-              <p className="text-sm text-destructive">
-                Falha ao carregar pedidos: {(ordersQ.error as Error).message}
-              </p>
-            )}
+            {ordersError && <WixErrorNotice error={ordersError} siteId={selectedSite} />}
             {ordersQ.isLoading ? (
               <div className="space-y-2">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Skeleton key={i} className="h-10 w-full" />
                 ))}
               </div>
-            ) : (
+            ) : ordersError ? null : (
               <OrdersTable
                 orders={ordersQ.data?.orders ?? []}
                 siteId={selectedSite}
@@ -192,9 +217,7 @@ function AdminPage() {
             </SheetDescription>
           </SheetHeader>
           <div className="mt-6">
-            {orderQ.isError && (
-              <p className="text-sm text-destructive">{(orderQ.error as Error).message}</p>
-            )}
+            {orderError && <WixErrorNotice error={orderError} siteId={selectedSite} />}
             {orderQ.data?.order && <OrderDetails order={orderQ.data.order} />}
           </div>
         </SheetContent>
@@ -342,7 +365,8 @@ function PaymentDetailsPopover({
                 {(paymentsQ.error as Error).message}
               </p>
             )}
-            {paymentsQ.data && paymentsQ.data.payments.length === 0 && (
+            {paymentsQ.data?.error && <WixErrorNotice error={paymentsQ.data.error} siteId={siteId} />}
+            {paymentsQ.data && !paymentsQ.data.error && paymentsQ.data.payments.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 Nenhuma transação registrada para este pedido.
               </p>
