@@ -114,7 +114,13 @@ export const listSites = createServerFn({ method: "GET" }).handler(async () => {
     viewUrl: s.viewUrl,
     published: s.published,
   }));
-  return { sites };
+  const ALLOWED = "pontello duvin";
+  const filtered = sites.filter((s) => {
+    const label = `${s.displayName ?? ""} ${s.name ?? ""}`.trim().toLowerCase();
+    return label.includes(ALLOWED);
+  });
+  return { sites: filtered };
+
 });
 
 export interface WixMoney {
