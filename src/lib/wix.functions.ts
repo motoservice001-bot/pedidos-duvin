@@ -3,6 +3,60 @@ import { z } from "zod";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/wix";
 
+class WixApiError extends Error {
+  status: number;
+  body: unknown;
+
+  constructor(status: number, message: string, body: unknown) {
+    super(message);
+    this.name = "WixApiError";
+    this.status = status;
+    this.body = body;
+  }
+}
+
+export interface WixClientError {
+  code: "permission_denied" | "configuration_missing" | "request_failed";
+  message: string;
+  detail: string;
+}
+
+function toWixClientError(error: unknown): WixClientError {
+  const rawMessage = error instanceof Error ? error.message : String(error);
+  const status = error instanceof WixApiError ? error.status : undefined;
+  const lower = rawMessage.toLowerCase();
+
+  if (lower.includes("not configured")) {
+    return {
+      code: "configuration_missing",
+      message: "Conexão Wix não configurada para este ambiente.",
+      detail: rawMessage,
+    };
+  }
+
+  if (
+    status === 401 ||
+    status === 403 ||
+    lower.includes("permission denied") ||
+    lower.includes("insufficient") ||
+    lower.includes("forbidden") ||
+    lower.includes("unauthorized")
+  ) {
+    return {
+      code: "permission_denied",
+      message: "A conexão Wix não tem permissão para ler pedidos deste site.",
+      detail:
+        "No Wix, atualize a chave/API da conexão com permissões de leitura de pedidos e transações, e confirme o acesso ao site selecionado.",
+    };
+  }
+
+  return {
+    code: "request_failed",
+    message: "Não foi possível consultar os dados no Wix.",
+    detail: rawMessage,
+  };
+}
+
 function authHeaders(extra: Record<string, string> = {}) {
   const lovable = process.env.LOVABLE_API_KEY;
   const wix = process.env.WIX_API_KEY;
@@ -35,7 +89,7 @@ async function wixFetch(path: string, init: RequestInit & { siteId?: string } = 
   if (!res.ok) {
     const message =
       (body as { message?: string })?.message ?? `Wix request failed (${res.status})`;
-    throw new Error(`${message}`);
+    throw new WixApiError(res.status, `${message}`, body);
   }
   return body as any;
 }
@@ -167,18 +221,22 @@ export const listOrders = createServerFn({ method: "GET" })
     z.object({ siteId: z.string().min(1), limit: z.number().int().min(1).max(100).optional() }).parse(data),
   )
   .handler(async ({ data }) => {
-    const res = await wixFetch("/ecom/v1/orders/search", {
-      method: "POST",
-      siteId: data.siteId,
-      body: JSON.stringify({
-        search: {
-          cursorPaging: { limit: data.limit ?? 25 },
-          sort: [{ fieldName: "createdDate", order: "DESC" }],
-        },
-      }),
-    });
-    const orders: WixOrderSummary[] = (res.orders ?? []).map(mapOrder);
-    return { orders };
+    try {
+      const res = await wixFetch("/ecom/v1/orders/search", {
+        method: "POST",
+        siteId: data.siteId,
+        body: JSON.stringify({
+          search: {
+            cursorPaging: { limit: data.limit ?? 25 },
+            sort: [{ fieldName: "createdDate", order: "DESC" }],
+          },
+        }),
+      });
+      const orders: WixOrderSummary[] = (res.orders ?? []).map(mapOrder);
+      return { orders, error: null };
+    } catch (error) {
+      return { orders: [], error: toWixClientError(error) };
+    }
   });
 
 export const getOrder = createServerFn({ method: "GET" })
@@ -186,11 +244,15 @@ export const getOrder = createServerFn({ method: "GET" })
     z.object({ siteId: z.string().min(1), orderId: z.string().min(1) }).parse(data),
   )
   .handler(async ({ data }) => {
-    const res = await wixFetch(`/ecom/v1/orders/${encodeURIComponent(data.orderId)}`, {
-      method: "GET",
-      siteId: data.siteId,
-    });
-    return { order: res.order ?? res };
+    try {
+      const res = await wixFetch(`/ecom/v1/orders/${encodeURIComponent(data.orderId)}`, {
+        method: "GET",
+        siteId: data.siteId,
+      });
+      return { order: res.order ?? res, error: null };
+    } catch (error) {
+      return { order: null, error: toWixClientError(error) };
+    }
   });
 
 export interface WixTransactionPayment {
@@ -219,6 +281,7 @@ export interface WixTransactionRefund {
 export interface WixOrderPayments {
   payments: WixTransactionPayment[];
   refunds: WixTransactionRefund[];
+  error?: WixClientError | null;
 }
 
 export const getOrderPayments = createServerFn({ method: "GET" })
@@ -226,55 +289,59 @@ export const getOrderPayments = createServerFn({ method: "GET" })
     z.object({ siteId: z.string().min(1), orderId: z.string().min(1) }).parse(data),
   )
   .handler(async ({ data }): Promise<WixOrderPayments> => {
-    const res = await wixFetch(
-      `/ecom/v1/payments/orders/${encodeURIComponent(data.orderId)}`,
-      { method: "GET", siteId: data.siteId },
-    );
-    const t = res.orderTransactions ?? {};
-    const payments: WixTransactionPayment[] = (t.payments ?? []).map((p: any) => {
-      const r = p.regularPaymentDetails;
-      const g = p.giftcardPaymentDetails;
-      if (r) {
+    try {
+      const res = await wixFetch(
+        `/ecom/v1/payments/orders/${encodeURIComponent(data.orderId)}`,
+        { method: "GET", siteId: data.siteId },
+      );
+      const t = res.orderTransactions ?? {};
+      const payments: WixTransactionPayment[] = (t.payments ?? []).map((p: any) => {
+        const r = p.regularPaymentDetails;
+        const g = p.giftcardPaymentDetails;
+        if (r) {
+          return {
+            id: p.id,
+            method:
+              r.paymentMethodName?.buyerLanguageName ??
+              r.paymentMethodName?.siteLanguageName ??
+              r.paymentMethod ??
+              "—",
+            provider: r.paymentProvider,
+            status: r.status ?? p.status ?? "UNKNOWN",
+            amount: p.amount?.formattedAmount ?? p.amount?.amount ?? "—",
+            offline: Boolean(r.offlinePayment),
+            brand: r.creditCardDetails?.brand,
+            lastFour: r.creditCardDetails?.lastFourDigits,
+            createdDate: p.createdDate,
+            gatewayTransactionId: r.gatewayTransactionId ?? r.providerTransactionId,
+            chargebacksCount: (r.chargebacks ?? []).length,
+          };
+        }
         return {
           id: p.id,
-          method:
-            r.paymentMethodName?.buyerLanguageName ??
-            r.paymentMethodName?.siteLanguageName ??
-            r.paymentMethod ??
-            "—",
-          provider: r.paymentProvider,
-          status: r.status ?? p.status ?? "UNKNOWN",
+          method: "Gift Card",
+          status: p.status ?? "UNKNOWN",
           amount: p.amount?.formattedAmount ?? p.amount?.amount ?? "—",
-          offline: Boolean(r.offlinePayment),
-          brand: r.creditCardDetails?.brand,
-          lastFour: r.creditCardDetails?.lastFourDigits,
+          offline: false,
           createdDate: p.createdDate,
-          gatewayTransactionId: r.gatewayTransactionId ?? r.providerTransactionId,
-          chargebacksCount: (r.chargebacks ?? []).length,
+          chargebacksCount: 0,
+          giftCardId: g?.giftCardPaymentId,
         };
-      }
-      return {
-        id: p.id,
-        method: "Gift Card",
-        status: p.status ?? "UNKNOWN",
-        amount: p.amount?.formattedAmount ?? p.amount?.amount ?? "—",
-        offline: false,
-        createdDate: p.createdDate,
-        chargebacksCount: 0,
-        giftCardId: g?.giftCardPaymentId,
-      };
-    });
-    const refunds: WixTransactionRefund[] = (t.refunds ?? []).map((r: any) => ({
-      id: r.id,
-      createdDate: r.createdDate,
-      amount:
-        r.summary?.refunded?.formattedAmount ??
-        r.summary?.requestedRefund?.formattedAmount ??
-        "—",
-      status:
-        r.summary?.pending ? "PENDING" :
-        (r.transactions?.[0]?.refundStatus ?? "UNKNOWN"),
-      reason: r.details?.reason,
-    }));
-    return { payments, refunds };
+      });
+      const refunds: WixTransactionRefund[] = (t.refunds ?? []).map((r: any) => ({
+        id: r.id,
+        createdDate: r.createdDate,
+        amount:
+          r.summary?.refunded?.formattedAmount ??
+          r.summary?.requestedRefund?.formattedAmount ??
+          "—",
+        status:
+          r.summary?.pending ? "PENDING" :
+          (r.transactions?.[0]?.refundStatus ?? "UNKNOWN"),
+        reason: r.details?.reason,
+      }));
+      return { payments, refunds, error: null };
+    } catch (error) {
+      return { payments: [], refunds: [], error: toWixClientError(error) };
+    }
   });
