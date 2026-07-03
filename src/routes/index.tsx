@@ -8,7 +8,7 @@ function Index() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6">
       <div className="max-w-md text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Painel Wix</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Pedidos Pontel</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Acesse a área administrativa para consultar pedidos recentes e detalhes dos clientes da sua loja Wix.
         </p>
