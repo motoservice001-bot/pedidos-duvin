@@ -128,6 +128,22 @@ export interface WixMoney {
   formattedAmount: string;
 }
 
+export interface WixAddress {
+  addressLine1?: string;
+  addressLine2?: string;
+  streetNumber?: string;
+  streetName?: string;
+  apt?: string;
+  neighborhood?: string;
+  city?: string;
+  subdivision?: string;
+  subdivisionFullname?: string;
+  postalCode?: string;
+  country?: string;
+  countryFullname?: string;
+  formatted?: string;
+}
+
 export interface WixPaymentInfo {
   status: string;
   channel: string;
@@ -163,6 +179,54 @@ export interface WixOrderSummary {
   buyerEmail: string;
   buyerName: string;
   payment: WixPaymentInfo;
+}
+
+function normalizeWixAddress(raw: any): WixAddress | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+
+  const street = raw.streetAddress ?? {};
+  const addressLine1 =
+    raw.addressLine1 ||
+    (street.name && street.number ? `${street.name}, ${street.number}` : street.name) ||
+    raw.addressLine ||
+    raw.formattedAddress ||
+    "";
+  const addressLine2 =
+    raw.addressLine2 || (street.apt ? `Apt ${street.apt}` : "") || "";
+  const streetNumber = street.number || raw.streetNumber || "";
+  const streetName = street.name || raw.streetName || "";
+  const apt = street.apt || "";
+
+  return {
+    addressLine1: addressLine1 || undefined,
+    addressLine2: addressLine2 || undefined,
+    streetNumber: streetNumber || undefined,
+    streetName: streetName || undefined,
+    apt: apt || undefined,
+    neighborhood: raw.neighborhood || raw.addressLine3 || undefined,
+    city: raw.city || undefined,
+    subdivision: raw.subdivision || undefined,
+    subdivisionFullname: raw.subdivisionFullname || undefined,
+    postalCode: raw.postalCode || undefined,
+    country: raw.country || undefined,
+    countryFullname: raw.countryFullname || undefined,
+    formatted: raw.formattedAddress || undefined,
+  };
+}
+
+function getOrderAddress(order: any): WixAddress | undefined {
+  const sources = [
+    order.shippingInfo?.logistics?.shippingDestination?.address,
+    order.recipientInfo?.address,
+    order.billingInfo?.address,
+  ];
+  for (const source of sources) {
+    const normalized = normalizeWixAddress(source);
+    if (normalized && Object.values(normalized).some((v) => v !== undefined && v !== "")) {
+      return normalized;
+    }
+  }
+  return undefined;
 }
 
 function mapOrder(o: any): WixOrderSummary {
@@ -255,7 +319,9 @@ export const getOrder = createServerFn({ method: "GET" })
         method: "GET",
         siteId: data.siteId,
       });
-      return { order: res.order ?? res, error: null };
+      const order = res.order ?? res;
+      const address = getOrderAddress(order);
+      return { order: { ...order, address }, error: null };
     } catch (error) {
       return { order: null, error: toWixClientError(error) };
     }
