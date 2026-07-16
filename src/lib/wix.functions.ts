@@ -128,6 +128,22 @@ export interface WixMoney {
   formattedAmount: string;
 }
 
+export interface WixAddress {
+  addressLine1?: string;
+  addressLine2?: string;
+  streetNumber?: string;
+  streetName?: string;
+  apt?: string;
+  neighborhood?: string;
+  city?: string;
+  subdivision?: string;
+  subdivisionFullname?: string;
+  postalCode?: string;
+  country?: string;
+  countryFullname?: string;
+  formatted?: string;
+}
+
 export interface WixPaymentInfo {
   status: string;
   channel: string;
