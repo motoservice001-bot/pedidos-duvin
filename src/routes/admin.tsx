@@ -548,9 +548,9 @@ function OrderDetails({ order }: { order: any }) {
         <section>
           <h3 className="mb-3 text-sm font-semibold">Endereço</h3>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Rua" value={address.addressLine1 ?? address.streetName} />
-            <Field label="Número" value={address.streetNumber ?? address.apt} />
-            <Field label="Complemento" value={address.addressLine2} />
+            <Field label="Rua" value={address.streetName ?? address.addressLine1} />
+            <Field label="Número" value={address.streetNumber} />
+            <Field label="Complemento" value={address.apt ?? address.addressLine2} />
             <Field label="Bairro" value={address.neighborhood} />
             <Field label="Cidade" value={address.city} />
             <Field label="Estado" value={address.subdivisionFullname ?? address.subdivision} />
