@@ -530,6 +530,7 @@ function OrderDetails({ order }: { order: any }) {
           <Field label="Nome" value={`${contact.firstName ?? ""} ${contact.lastName ?? ""}`.trim() || "—"} />
           <Field label="Email" value={order.buyerInfo?.email ?? contact.email ?? "—"} />
           <Field label="Telefone" value={contact.phone ?? "—"} />
+          <Field label="CPF" value={contact.vatId?.id ?? contact.identificationNumber ?? "—"} />
           <Field label="Empresa" value={contact.company ?? "—"} />
         </div>
       </section>
