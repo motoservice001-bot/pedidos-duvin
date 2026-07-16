@@ -319,7 +319,9 @@ export const getOrder = createServerFn({ method: "GET" })
         method: "GET",
         siteId: data.siteId,
       });
-      return { order: res.order ?? res, error: null };
+      const order = res.order ?? res;
+      const address = getOrderAddress(order);
+      return { order: { ...order, address }, error: null };
     } catch (error) {
       return { order: null, error: toWixClientError(error) };
     }
