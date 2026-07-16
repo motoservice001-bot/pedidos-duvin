@@ -538,11 +538,16 @@ function OrderDetails({ order }: { order: any }) {
       {address && Object.keys(address).length > 0 && (
         <section>
           <h3 className="mb-3 text-sm font-semibold">Endereço</h3>
-          <p className="text-sm text-muted-foreground">
-            {[address.addressLine1, address.addressLine2, address.city, address.subdivision, address.postalCode, address.country]
-              .filter(Boolean)
-              .join(", ") || "—"}
-          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Rua" value={address.addressLine1} />
+            <Field label="Número" value={address.addressLine} />
+            <Field label="Complemento" value={address.addressLine2} />
+            <Field label="Bairro" value={address.neighborhood} />
+            <Field label="Cidade" value={address.city} />
+            <Field label="Estado" value={address.subdivision} />
+            <Field label="CEP" value={address.postalCode} />
+            <Field label="País" value={address.country} />
+          </div>
         </section>
       )}
 
