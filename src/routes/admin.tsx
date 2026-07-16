@@ -11,6 +11,7 @@ import {
   getOrderPayments,
   type WixClientError,
   type WixOrderSummary,
+  type WixAddress,
 } from "@/lib/wix.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
