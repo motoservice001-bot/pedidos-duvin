@@ -511,7 +511,13 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
 function OrderDetails({ order }: { order: any }) {
   const contact =
     order.billingInfo?.contactDetails ?? order.recipientInfo?.contactDetails ?? {};
-  const address = order.billingInfo?.address ?? order.recipientInfo?.address ?? {};
+  const rawAddress =
+    order.address ??
+    order.shippingInfo?.logistics?.shippingDestination?.address ??
+    order.recipientInfo?.address ??
+    order.billingInfo?.address ??
+    {};
+  const address: Partial<WixAddress> = rawAddress;
   const items: any[] = order.lineItems ?? [];
   const total =
     order.priceSummary?.total?.formattedAmount ?? order.priceSummary?.total?.amount ?? "—";
@@ -522,6 +528,8 @@ function OrderDetails({ order }: { order: any }) {
   const tax =
     order.priceSummary?.tax?.formattedAmount ?? order.priceSummary?.tax?.amount ?? "—";
   const [selectedOpen, setSelectedOpen] = useState(true);
+
+  const hasAddress = Object.values(address).some((v) => v !== undefined && v !== "");
 
   return (
     <div className="space-y-6">
@@ -536,18 +544,18 @@ function OrderDetails({ order }: { order: any }) {
         </div>
       </section>
 
-      {address && Object.keys(address).length > 0 && (
+      {hasAddress && (
         <section>
           <h3 className="mb-3 text-sm font-semibold">Endereço</h3>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Rua" value={address.addressLine1} />
-            <Field label="Número" value={address.addressLine} />
+            <Field label="Rua" value={address.addressLine1 ?? address.streetName} />
+            <Field label="Número" value={address.streetNumber ?? address.apt} />
             <Field label="Complemento" value={address.addressLine2} />
             <Field label="Bairro" value={address.neighborhood} />
             <Field label="Cidade" value={address.city} />
-            <Field label="Estado" value={address.subdivision} />
+            <Field label="Estado" value={address.subdivisionFullname ?? address.subdivision} />
             <Field label="CEP" value={address.postalCode} />
-            <Field label="País" value={address.country} />
+            <Field label="País" value={address.countryFullname ?? address.country} />
           </div>
         </section>
       )}
