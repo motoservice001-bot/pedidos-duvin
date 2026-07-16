@@ -186,18 +186,16 @@ function normalizeWixAddress(raw: any): WixAddress | undefined {
 
   const street = raw.streetAddress ?? {};
   const addressLine1 =
-    raw.addressLine1 ??
-    (street.name && street.number ? `${street.name}, ${street.number}` : street.name) ??
-    raw.addressLine ??
-    raw.formattedAddress ??
+    raw.addressLine1 ||
+    (street.name && street.number ? `${street.name}, ${street.number}` : street.name) ||
+    raw.addressLine ||
+    raw.formattedAddress ||
     "";
   const addressLine2 =
-    raw.addressLine2 ??
-    (street.apt ? `Apt ${street.apt}` : "") ??
-    "";
-  const streetNumber = street.number ?? raw.streetNumber ?? "";
-  const streetName = street.name ?? raw.streetName ?? "";
-  const apt = street.apt ?? "";
+    raw.addressLine2 || (street.apt ? `Apt ${street.apt}` : "") || "";
+  const streetNumber = street.number || raw.streetNumber || "";
+  const streetName = street.name || raw.streetName || "";
+  const apt = street.apt || "";
 
   return {
     addressLine1: addressLine1 || undefined,
@@ -205,14 +203,14 @@ function normalizeWixAddress(raw: any): WixAddress | undefined {
     streetNumber: streetNumber || undefined,
     streetName: streetName || undefined,
     apt: apt || undefined,
-    neighborhood: raw.neighborhood ?? raw.addressLine3 ?? undefined,
-    city: raw.city ?? undefined,
-    subdivision: raw.subdivision ?? undefined,
-    subdivisionFullname: raw.subdivisionFullname ?? undefined,
-    postalCode: raw.postalCode ?? undefined,
-    country: raw.country ?? undefined,
-    countryFullname: raw.countryFullname ?? undefined,
-    formatted: raw.formattedAddress ?? undefined,
+    neighborhood: raw.neighborhood || raw.addressLine3 || undefined,
+    city: raw.city || undefined,
+    subdivision: raw.subdivision || undefined,
+    subdivisionFullname: raw.subdivisionFullname || undefined,
+    postalCode: raw.postalCode || undefined,
+    country: raw.country || undefined,
+    countryFullname: raw.countryFullname || undefined,
+    formatted: raw.formattedAddress || undefined,
   };
 }
 
