@@ -278,6 +278,7 @@ function OrdersTable({
           <TableHead>Status</TableHead>
           <TableHead>Pagamento</TableHead>
           <TableHead className="text-right">Total</TableHead>
+          <TableHead className="text-right">Ações</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -301,6 +302,20 @@ function OrdersTable({
               </div>
             </TableCell>
             <TableCell className="text-right">{o.total}</TableCell>
+            <TableCell className="text-right">
+              <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Imprimir etiqueta de envio">
+                  <a href={`/admin/pedido/${o.id}/etiqueta?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Imprimir etiqueta">
+                    <Printer className="h-4 w-4" />
+                  </a>
+                </Button>
+                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Imprimir relatório PDF">
+                  <a href={`/admin/pedido/${o.id}/relatorio?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Imprimir relatório">
+                    <FileText className="h-4 w-4" />
+                  </a>
+                </Button>
+              </div>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
