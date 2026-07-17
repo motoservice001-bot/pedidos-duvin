@@ -1,0 +1,114 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { z } from "zod";
+
+import { getOrder, type WixAddress } from "@/lib/wix.functions";
+
+const search = z.object({ site: z.string().min(1) });
+
+export const Route = createFileRoute("/admin/pedido/$orderId/etiqueta")({
+  head: () => ({
+    meta: [
+      { title: "Etiqueta de Envio" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  validateSearch: (s) => search.parse(s),
+  component: LabelPage,
+});
+
+function LabelPage() {
+  const { orderId } = Route.useParams();
+  const { site } = Route.useSearch();
+  const getOrderFn = useServerFn(getOrder);
+  const orderQ = useQuery({
+    queryKey: ["wix", "order", site, orderId],
+    queryFn: () => getOrderFn({ data: { siteId: site, orderId } }),
+  });
+
+  useEffect(() => {
+    if (orderQ.data?.order) {
+      const t = setTimeout(() => window.print(), 400);
+      return () => clearTimeout(t);
+    }
+  }, [orderQ.data]);
+
+  const order: any = orderQ.data?.order;
+  const contact = order?.billingInfo?.contactDetails ?? order?.recipientInfo?.contactDetails ?? {};
+  const address: Partial<WixAddress> = order?.address ?? {};
+  const items: any[] = order?.lineItems ?? [];
+  const totalQty = items.reduce((s, it) => s + (it.quantity ?? 1), 0);
+  const name = `${contact.firstName ?? ""} ${contact.lastName ?? ""}`.trim();
+
+  return (
+    <>
+      <style>{`
+        @page { size: 100mm 150mm; margin: 4mm; }
+        @media print {
+          body { margin: 0; background: white; }
+          .no-print { display: none !important; }
+        }
+        .label {
+          width: 92mm; min-height: 142mm;
+          font-family: system-ui, -apple-system, sans-serif;
+          font-size: 10pt; color: #000; padding: 2mm;
+          border: 1px solid #000;
+        }
+        .label h2 { margin: 0 0 2mm; font-size: 11pt; border-bottom: 1px solid #000; padding-bottom: 1mm; }
+        .label .sec { margin-bottom: 3mm; }
+        .label .sec-title { font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #444; }
+        .label .big { font-size: 12pt; font-weight: 700; }
+        .label .row { display: flex; justify-content: space-between; gap: 6mm; }
+      `}</style>
+      <div className="p-6 print:p-0 flex flex-col items-center">
+        <div className="no-print mb-4 flex gap-2">
+          <button onClick={() => window.print()} className="rounded bg-black px-3 py-1.5 text-sm text-white">
+            Imprimir
+          </button>
+          <button onClick={() => window.close()} className="rounded border px-3 py-1.5 text-sm">
+            Fechar
+          </button>
+        </div>
+        {orderQ.isLoading && <p>Carregando…</p>}
+        {order && (
+          <div className="label">
+            <h2>PONTELLO DUVIN</h2>
+            <div className="sec">
+              <div className="sec-title">Remetente</div>
+              <div>Pontello DuVin</div>
+              <div>www.pontelloduvin.com.br</div>
+            </div>
+            <div className="sec">
+              <div className="sec-title">Destinatário</div>
+              <div className="big">{name || "—"}</div>
+              {contact.phone && <div>Tel: {contact.phone}</div>}
+              <div>
+                {address.streetName ?? address.addressLine1 ?? ""}
+                {address.streetNumber ? `, ${address.streetNumber}` : ""}
+                {(address.apt ?? address.addressLine2) ? ` - ${address.apt ?? address.addressLine2}` : ""}
+              </div>
+              {address.neighborhood && <div>Bairro: {address.neighborhood}</div>}
+              <div>
+                {address.city ?? ""}{address.subdivision ? ` / ${address.subdivision}` : ""}
+              </div>
+              <div>CEP: {address.postalCode ?? "—"}</div>
+              <div>{address.countryFullname ?? address.country ?? ""}</div>
+            </div>
+            <div className="sec row">
+              <div>
+                <div className="sec-title">Pedido</div>
+                <div className="big">#{order.number}</div>
+              </div>
+              <div>
+                <div className="sec-title">Volumes / Itens</div>
+                <div className="big">{totalQty}</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
