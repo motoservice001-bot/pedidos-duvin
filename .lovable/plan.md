@@ -1,42 +1,54 @@
-Plan: Buscar informações completas do endereço na plataforma Wix
+# Plano
 
-## Contexto
-A página administrativa (`/admin`) exibe detalhes do pedido em um sheet lateral. Atualmente o endereço é renderizado a partir de `order.billingInfo?.address ?? order.recipientInfo?.address`, concatenando rua, complemento, cidade, estado, CEP e país em uma única linha. A solicitação é garantir que todas as informações de endereço disponíveis na plataforma Wix sejam buscadas e exibidas corretamente.
+## 1. Buscar taxas reais do Wix (corrigir "Líquido menos taxas")
 
-## O que será feito
+Hoje o `getOrderPayments` usa `/ecom/v1/payments/orders/{orderId}`, que retorna a transação mas **não** traz `Taxa de processamento`, `Taxa de serviço`, `Líquido` nem `Número de parcelas` — por isso o cálculo aparece errado. A tela do Wix (Finanças → Todos os pagamentos) usa a **Wix Payments API**, que expõe esses campos.
 
-### 1. Auditar a API do Wix para endereço completo
-- Revisar a resposta do endpoint `GET /ecom/v1/orders/{orderId}` para confirmar todos os campos disponíveis de endereço (ex: `addressLine`, `addressLine1`, `addressLine2`, `neighborhood`, `city`, `subdivision`, `postalCode`, `country`, `countryCode`, `formattedAddress`, `street`, `number`, etc.).
-- Identificar se o Wix separa endereço de cobrança (`billingInfo`) e endereço de entrega (`recipientInfo/shippingInfo`), e qual deve ter prioridade de exibição.
+- Estender `src/lib/wix.functions.ts`:
+  - Após obter a transação eCom, capturar o `providerTransactionId` / `wixPaymentsAccountId`.
+  - Chamar `GET /payment-transactions/v1/transactions/{id}` (Wix Payments) via gateway para obter:
+    - `amount` (bruto)
+    - `fees[]` → separar `processing_fee` (taxa de processamento) e `service_fee` (taxa de serviço)
+    - `netAmount` (líquido real)
+    - `installments` (número de parcelas) e `installmentAmount`
+    - `paymentMethod` / `brand` / `last4`
+  - Se a chamada falhar (permissão/escopo), degradar silenciosamente para os valores atuais.
+- Atualizar `WixTransactionPayment` com `processingFee`, `serviceFee`, `netAmount`, `installments`, `installmentAmount`.
+- No `PaymentDetailsPopover` (admin.tsx), substituir o campo calculado "Líquido (menos taxas)" pelos valores vindos do Wix:
+  - Valor bruto
+  - Taxa de processamento (−)
+  - Taxa de serviço (−)
+  - **Líquido** (do Wix, não calculado)
+  - Número de parcelas (ex.: "4x de R$ 49,75")
 
-### 2. Normalizar e enriquecer os dados no server function
-- Atualizar `src/lib/wix.functions.ts` (função `getOrder`) para garantir que o objeto de endereço completo seja retornado ao frontend, sem filtrar campos.
-- Se necessário, criar uma função auxiliar de normalização que mapeie os campos do Wix para um formato consistente, tratando variações de nomenclatura entre versões da API.
+## 2. Página separada de detalhes do pedido
 
-### 3. Atualizar a tipagem
-- Adicionar/exportar uma interface `WixAddress` em `src/lib/wix.functions.ts` com os campos documentados: `addressLine1`, `addressLine2`, `addressLine` (número/rua compactado), `neighborhood`, `city`, `subdivision`, `postalCode`, `country`, `countryCode`, `formattedAddress`.
+- Criar rota `src/routes/admin.pedido.$orderId.tsx` (URL `/admin/pedido/:orderId?site=...`).
+- Layout limpo em uma coluna larga (não Sheet), com seções: Cliente, Endereço, Itens, Pagamento (com taxas do item 1), Resumo, Metadados.
+- Cabeçalho da página com: botão "Voltar", **botão "Imprimir etiqueta"** e **botão "Imprimir relatório PDF"** (ver item 3).
+- Manter o Sheet lateral atual como pré-visualização rápida, mas adicionar botão "Abrir página completa" que navega para a nova rota. (Se preferir substituir por completo, ajusto — confirme.)
 
-### 4. Refatorar a UI de detalhes do pedido
-- Em `src/routes/admin.tsx`, substituir a exibição concatenada do endereço por campos individuais em grade (`Field` component):
-  - Rua (`addressLine1`)
-  - Número (`addressLine` quando contiver número, ou campo específico se disponível)
-  - Complemento (`addressLine2`)
-  - Bairro (`neighborhood`)
-  - Cidade (`city`)
-  - Estado (`subdivision`)
-  - CEP (`postalCode`)
-  - País (`country` / `countryCode`)
-- Manter a mesma seção condicional: só exibir o bloco de endereço quando houver dados.
+## 3. Impressão: etiqueta e relatório
 
-### 5. Validar com build e preview
-- Rodar `bun run build` para garantir que não há erros de tipo ou de sintaxe.
-- Verificar no preview se o endereço completo aparece corretamente para pedidos com endereço preenchido na Wix.
+Na **linha do pedido** (OrdersTable) adicionar dois ícones (Printer + FileText) ao lado do ícone de pagamento:
 
-## Technical details
-- File: `src/lib/wix.functions.ts` (server function + types)
-- File: `src/routes/admin.tsx` (UI)
-- No new dependencies expected.
-- No database/schema changes.
+- **Etiqueta de envio (10×15 cm)** — nova rota `/admin/pedido/$orderId/etiqueta` renderizando apenas remetente (Pontello DuVin), destinatário completo, nº do pedido, peso/qtd itens, com `@media print { @page { size: 100mm 150mm; margin: 4mm } }` e `window.print()` ao carregar. Formato pronto para impressora térmica ou A4.
+- **Relatório completo em PDF** — botão que abre `/admin/pedido/$orderId/relatorio` (A4) com todos os dados do pedido (cliente, endereço, itens, pagamentos, taxas, totais) e dispara `window.print()`. O usuário salva como PDF pelo diálogo do navegador (sem dependência extra). Se quiser PDF gerado no servidor, digo o custo em complexidade.
 
-## Resultado esperado
-O modal/sheet de detalhes do pedido exibe o endereço completo do cliente, com cada campo separado e legível, usando todos os dados disponibilizados pela API do Wix.
+## 4. Botão "Voltar ao site" no cabeçalho
+
+- Em `AdminPage` header, adicionar botão à direita: `<a href="https://www.pontelloduvin.com.br/" target="_blank" rel="noopener">Voltar ao site</a>` com ícone `ExternalLink`.
+
+## Arquivos alterados/criados
+
+- `src/lib/wix.functions.ts` — nova chamada à Wix Payments API + campos de taxa.
+- `src/routes/admin.tsx` — botão "Voltar ao site", ícones de impressão na linha, ajuste do popover de pagamento, botão "Abrir página completa" no Sheet.
+- `src/routes/admin.pedido.$orderId.tsx` — nova página de detalhes.
+- `src/routes/admin.pedido.$orderId.etiqueta.tsx` — etiqueta imprimível 10×15.
+- `src/routes/admin.pedido.$orderId.relatorio.tsx` — relatório A4 imprimível.
+
+## Perguntas antes de implementar
+
+1. **Sheet lateral**: mantenho como preview rápido + botão "Abrir página completa", ou substituo totalmente pela nova página?
+2. **Etiqueta**: confirmo formato **10×15 cm** (padrão Correios)? Quer incluir logo Pontello DuVin no topo?
+3. **Endereço do remetente** para a etiqueta: qual endereço/CEP da Pontello DuVin devo imprimir?

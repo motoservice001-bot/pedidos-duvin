@@ -40,7 +40,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CreditCard } from "lucide-react";
+import { CreditCard, Printer, FileText, ExternalLink, Maximize2 } from "lucide-react";
 
 const searchSchema = z.object({
   site: z.string().optional(),
@@ -175,6 +175,16 @@ function AdminPage() {
             <Button variant="outline" onClick={() => ordersQ.refetch()} disabled={!selectedSite || ordersQ.isFetching}>
               {ordersQ.isFetching ? "Atualizando…" : "Atualizar"}
             </Button>
+            <Button variant="outline" asChild>
+              <a
+                href="https://www.pontelloduvin.com.br/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Voltar ao site
+              </a>
+            </Button>
           </div>
         </div>
       </header>
@@ -217,7 +227,26 @@ function AdminPage() {
               {orderQ.isLoading ? "Carregando…" : orderQ.data?.order?.number ? `#${orderQ.data.order.number}` : ""}
             </SheetDescription>
           </SheetHeader>
-          <div className="mt-6">
+          <div className="mt-6 space-y-4">
+            {search.order && selectedSite && (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="default" asChild>
+                  <a href={`/admin/pedido/${search.order}?site=${selectedSite}`} target="_blank" rel="noopener">
+                    <Maximize2 className="mr-2 h-4 w-4" /> Abrir página completa
+                  </a>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`/admin/pedido/${search.order}/etiqueta?site=${selectedSite}`} target="_blank" rel="noopener">
+                    <Printer className="mr-2 h-4 w-4" /> Etiqueta
+                  </a>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`/admin/pedido/${search.order}/relatorio?site=${selectedSite}`} target="_blank" rel="noopener">
+                    <FileText className="mr-2 h-4 w-4" /> Relatório PDF
+                  </a>
+                </Button>
+              </div>
+            )}
             {orderError && <WixErrorNotice error={orderError} siteId={selectedSite} />}
             {orderQ.data?.order && <OrderDetails order={orderQ.data.order} />}
           </div>
@@ -249,6 +278,7 @@ function OrdersTable({
           <TableHead>Status</TableHead>
           <TableHead>Pagamento</TableHead>
           <TableHead className="text-right">Total</TableHead>
+          <TableHead className="text-right">Ações</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -272,6 +302,20 @@ function OrdersTable({
               </div>
             </TableCell>
             <TableCell className="text-right">{o.total}</TableCell>
+            <TableCell className="text-right">
+              <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Imprimir etiqueta de envio">
+                  <a href={`/admin/pedido/${o.id}/etiqueta?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Imprimir etiqueta">
+                    <Printer className="h-4 w-4" />
+                  </a>
+                </Button>
+                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Imprimir relatório PDF">
+                  <a href={`/admin/pedido/${o.id}/relatorio?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Imprimir relatório">
+                    <FileText className="h-4 w-4" />
+                  </a>
+                </Button>
+              </div>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -322,7 +366,6 @@ function PaymentDetailsPopover({
     ["Chargeback", p.chargeback?.formattedAmount],
     ["Reversão chargeback", p.chargebackReversal?.formattedAmount],
     ["Taxas da plataforma", p.platformFees?.formattedAmount],
-    ["Líquido (menos taxas)", p.totalMinusPlatformFees?.formattedAmount],
     ["Saldo em aberto", p.balance?.formattedAmount],
   ];
   const isZero = (v?: string) => !v || v === "R$0,00" || v === "0" || v === "0.00" || v === "- R$0,00";
@@ -412,6 +455,32 @@ function PaymentDetailsPopover({
                     <dd className="text-right text-foreground">
                       {tx.offline ? "Offline" : "Online"}
                     </dd>
+                    {tx.installments && tx.installments > 1 && (
+                      <>
+                        <dt>Parcelas</dt>
+                        <dd className="text-right text-foreground">
+                          {tx.installments}x{tx.installmentAmount ? ` de ${tx.installmentAmount}` : ""}
+                        </dd>
+                      </>
+                    )}
+                    {tx.processingFee && (
+                      <>
+                        <dt>Taxa de processamento</dt>
+                        <dd className="text-right text-foreground">- {tx.processingFee}</dd>
+                      </>
+                    )}
+                    {tx.serviceFee && (
+                      <>
+                        <dt>Taxa de serviço</dt>
+                        <dd className="text-right text-foreground">- {tx.serviceFee}</dd>
+                      </>
+                    )}
+                    {tx.netAmount && (
+                      <>
+                        <dt className="font-medium">Líquido</dt>
+                        <dd className="text-right font-semibold text-foreground">{tx.netAmount}</dd>
+                      </>
+                    )}
                     {tx.chargebacksCount > 0 && (
                       <>
                         <dt>Chargebacks</dt>
