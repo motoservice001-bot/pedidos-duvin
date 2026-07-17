@@ -13,6 +13,8 @@ import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminPedidoOrderIdRouteImport } from './routes/admin.pedido.$orderId'
+import { Route as AdminPedidoOrderIdRelatorioRouteImport } from './routes/admin.pedido.$orderId.relatorio'
+import { Route as AdminPedidoOrderIdEtiquetaRouteImport } from './routes/admin.pedido.$orderId.etiqueta'
 
 const PedidosRoute = PedidosRouteImport.update({
   id: '/pedidos',
@@ -34,32 +36,69 @@ const AdminPedidoOrderIdRoute = AdminPedidoOrderIdRouteImport.update({
   path: '/pedido/$orderId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPedidoOrderIdRelatorioRoute =
+  AdminPedidoOrderIdRelatorioRouteImport.update({
+    id: '/relatorio',
+    path: '/relatorio',
+    getParentRoute: () => AdminPedidoOrderIdRoute,
+  } as any)
+const AdminPedidoOrderIdEtiquetaRoute =
+  AdminPedidoOrderIdEtiquetaRouteImport.update({
+    id: '/etiqueta',
+    path: '/etiqueta',
+    getParentRoute: () => AdminPedidoOrderIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
-  '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRoute
+  '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
+  '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
+  '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
-  '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRoute
+  '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
+  '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
+  '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
-  '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRoute
+  '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
+  '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
+  '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/pedidos' | '/admin/pedido/$orderId'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/pedidos'
+    | '/admin/pedido/$orderId'
+    | '/admin/pedido/$orderId/etiqueta'
+    | '/admin/pedido/$orderId/relatorio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/pedidos' | '/admin/pedido/$orderId'
-  id: '__root__' | '/' | '/admin' | '/pedidos' | '/admin/pedido/$orderId'
+  to:
+    | '/'
+    | '/admin'
+    | '/pedidos'
+    | '/admin/pedido/$orderId'
+    | '/admin/pedido/$orderId/etiqueta'
+    | '/admin/pedido/$orderId/relatorio'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/pedidos'
+    | '/admin/pedido/$orderId'
+    | '/admin/pedido/$orderId/etiqueta'
+    | '/admin/pedido/$orderId/relatorio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -98,15 +137,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPedidoOrderIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/pedido/$orderId/relatorio': {
+      id: '/admin/pedido/$orderId/relatorio'
+      path: '/relatorio'
+      fullPath: '/admin/pedido/$orderId/relatorio'
+      preLoaderRoute: typeof AdminPedidoOrderIdRelatorioRouteImport
+      parentRoute: typeof AdminPedidoOrderIdRoute
+    }
+    '/admin/pedido/$orderId/etiqueta': {
+      id: '/admin/pedido/$orderId/etiqueta'
+      path: '/etiqueta'
+      fullPath: '/admin/pedido/$orderId/etiqueta'
+      preLoaderRoute: typeof AdminPedidoOrderIdEtiquetaRouteImport
+      parentRoute: typeof AdminPedidoOrderIdRoute
+    }
   }
 }
 
+interface AdminPedidoOrderIdRouteChildren {
+  AdminPedidoOrderIdEtiquetaRoute: typeof AdminPedidoOrderIdEtiquetaRoute
+  AdminPedidoOrderIdRelatorioRoute: typeof AdminPedidoOrderIdRelatorioRoute
+}
+
+const AdminPedidoOrderIdRouteChildren: AdminPedidoOrderIdRouteChildren = {
+  AdminPedidoOrderIdEtiquetaRoute: AdminPedidoOrderIdEtiquetaRoute,
+  AdminPedidoOrderIdRelatorioRoute: AdminPedidoOrderIdRelatorioRoute,
+}
+
+const AdminPedidoOrderIdRouteWithChildren =
+  AdminPedidoOrderIdRoute._addFileChildren(AdminPedidoOrderIdRouteChildren)
+
 interface AdminRouteChildren {
-  AdminPedidoOrderIdRoute: typeof AdminPedidoOrderIdRoute
+  AdminPedidoOrderIdRoute: typeof AdminPedidoOrderIdRouteWithChildren
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
-  AdminPedidoOrderIdRoute: AdminPedidoOrderIdRoute,
+  AdminPedidoOrderIdRoute: AdminPedidoOrderIdRouteWithChildren,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
