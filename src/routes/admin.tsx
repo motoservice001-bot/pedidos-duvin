@@ -175,6 +175,16 @@ function AdminPage() {
             <Button variant="outline" onClick={() => ordersQ.refetch()} disabled={!selectedSite || ordersQ.isFetching}>
               {ordersQ.isFetching ? "Atualizando…" : "Atualizar"}
             </Button>
+            <Button variant="outline" asChild>
+              <a
+                href="https://www.pontelloduvin.com.br/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Voltar ao site
+              </a>
+            </Button>
           </div>
         </div>
       </header>
