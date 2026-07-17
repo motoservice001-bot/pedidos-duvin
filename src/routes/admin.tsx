@@ -456,6 +456,32 @@ function PaymentDetailsPopover({
                     <dd className="text-right text-foreground">
                       {tx.offline ? "Offline" : "Online"}
                     </dd>
+                    {tx.installments && tx.installments > 1 && (
+                      <>
+                        <dt>Parcelas</dt>
+                        <dd className="text-right text-foreground">
+                          {tx.installments}x{tx.installmentAmount ? ` de ${tx.installmentAmount}` : ""}
+                        </dd>
+                      </>
+                    )}
+                    {tx.processingFee && (
+                      <>
+                        <dt>Taxa de processamento</dt>
+                        <dd className="text-right text-foreground">- {tx.processingFee}</dd>
+                      </>
+                    )}
+                    {tx.serviceFee && (
+                      <>
+                        <dt>Taxa de serviço</dt>
+                        <dd className="text-right text-foreground">- {tx.serviceFee}</dd>
+                      </>
+                    )}
+                    {tx.netAmount && (
+                      <>
+                        <dt className="font-medium">Líquido</dt>
+                        <dd className="text-right font-semibold text-foreground">{tx.netAmount}</dd>
+                      </>
+                    )}
                     {tx.chargebacksCount > 0 && (
                       <>
                         <dt>Chargebacks</dt>
