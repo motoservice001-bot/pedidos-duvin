@@ -40,7 +40,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CreditCard } from "lucide-react";
+import { CreditCard, Printer, FileText, ExternalLink, Maximize2 } from "lucide-react";
 
 const searchSchema = z.object({
   site: z.string().optional(),
