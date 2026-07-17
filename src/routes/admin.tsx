@@ -366,7 +366,6 @@ function PaymentDetailsPopover({
     ["Chargeback", p.chargeback?.formattedAmount],
     ["Reversão chargeback", p.chargebackReversal?.formattedAmount],
     ["Taxas da plataforma", p.platformFees?.formattedAmount],
-    ["Líquido (menos taxas)", p.totalMinusPlatformFees?.formattedAmount],
     ["Saldo em aberto", p.balance?.formattedAmount],
   ];
   const isZero = (v?: string) => !v || v === "R$0,00" || v === "0" || v === "0.00" || v === "- R$0,00";
