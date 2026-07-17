@@ -227,7 +227,26 @@ function AdminPage() {
               {orderQ.isLoading ? "Carregando…" : orderQ.data?.order?.number ? `#${orderQ.data.order.number}` : ""}
             </SheetDescription>
           </SheetHeader>
-          <div className="mt-6">
+          <div className="mt-6 space-y-4">
+            {search.order && selectedSite && (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="default" asChild>
+                  <a href={`/admin/pedido/${search.order}?site=${selectedSite}`} target="_blank" rel="noopener">
+                    <Maximize2 className="mr-2 h-4 w-4" /> Abrir página completa
+                  </a>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`/admin/pedido/${search.order}/etiqueta?site=${selectedSite}`} target="_blank" rel="noopener">
+                    <Printer className="mr-2 h-4 w-4" /> Etiqueta
+                  </a>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`/admin/pedido/${search.order}/relatorio?site=${selectedSite}`} target="_blank" rel="noopener">
+                    <FileText className="mr-2 h-4 w-4" /> Relatório PDF
+                  </a>
+                </Button>
+              </div>
+            )}
             {orderError && <WixErrorNotice error={orderError} siteId={selectedSite} />}
             {orderQ.data?.order && <OrderDetails order={orderQ.data.order} />}
           </div>
