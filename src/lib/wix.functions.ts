@@ -340,6 +340,12 @@ export interface WixTransactionPayment {
   gatewayTransactionId?: string;
   chargebacksCount: number;
   giftCardId?: string;
+  // Detalhes vindos da Wix Payments API (Finanças > Todos os pagamentos)
+  processingFee?: string;
+  serviceFee?: string;
+  netAmount?: string;
+  installments?: number;
+  installmentAmount?: string;
 }
 
 export interface WixTransactionRefund {
@@ -354,6 +360,71 @@ export interface WixOrderPayments {
   payments: WixTransactionPayment[];
   refunds: WixTransactionRefund[];
   error?: WixClientError | null;
+}
+
+function formatBRL(amount?: number | string, currency = "BRL"): string | undefined {
+  if (amount === undefined || amount === null || amount === "") return undefined;
+  const n = typeof amount === "string" ? Number(amount) : amount;
+  if (!Number.isFinite(n)) return undefined;
+  try {
+    return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(n);
+  } catch {
+    return `R$ ${n.toFixed(2)}`;
+  }
+}
+
+async function fetchWixPaymentDetails(
+  siteId: string,
+  gatewayTransactionId: string,
+): Promise<Partial<WixTransactionPayment> | null> {
+  const candidates = [
+    `/payment-transactions/v3/transactions/${encodeURIComponent(gatewayTransactionId)}`,
+    `/payments-transactions/v3/transactions/${encodeURIComponent(gatewayTransactionId)}`,
+    `/payment-transactions/v1/transactions/${encodeURIComponent(gatewayTransactionId)}`,
+  ];
+  for (const path of candidates) {
+    try {
+      const res = await wixFetch(path, { method: "GET", siteId });
+      const tx = res.transaction ?? res;
+      if (!tx || typeof tx !== "object") continue;
+      const currency = tx.amount?.currency ?? tx.currency ?? "BRL";
+      const fees: any[] = tx.fees ?? tx.feeDetails ?? [];
+      let processing = 0;
+      let service = 0;
+      for (const f of fees) {
+        const val = Number(f.amount?.value ?? f.amount ?? f.value ?? 0);
+        const type = String(f.type ?? f.name ?? "").toLowerCase();
+        if (type.includes("service")) service += val;
+        else processing += val;
+      }
+      const net =
+        Number(tx.netAmount?.value ?? tx.net?.value ?? tx.netAmount ?? 0) || undefined;
+      const installments =
+        Number(
+          tx.installments ??
+            tx.installmentsCount ??
+            tx.paymentMethodDetails?.installments ??
+            tx.creditCard?.installments ??
+            0,
+        ) || undefined;
+      const installmentAmount =
+        tx.installmentAmount?.value ??
+        tx.installmentAmount ??
+        tx.paymentMethodDetails?.installmentAmount?.value;
+      return {
+        processingFee: processing > 0 ? formatBRL(processing, currency) : undefined,
+        serviceFee: service > 0 ? formatBRL(service, currency) : undefined,
+        netAmount: net ? formatBRL(net, currency) : undefined,
+        installments,
+        installmentAmount: installmentAmount
+          ? formatBRL(installmentAmount, currency)
+          : undefined,
+      };
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 
 export const getOrderPayments = createServerFn({ method: "GET" })
@@ -400,6 +471,15 @@ export const getOrderPayments = createServerFn({ method: "GET" })
           giftCardId: g?.giftCardPaymentId,
         };
       });
+
+      await Promise.all(
+        payments.map(async (p) => {
+          if (p.offline || !p.gatewayTransactionId) return;
+          const details = await fetchWixPaymentDetails(data.siteId, p.gatewayTransactionId);
+          if (details) Object.assign(p, details);
+        }),
+      );
+
       const refunds: WixTransactionRefund[] = (t.refunds ?? []).map((r: any) => ({
         id: r.id,
         createdDate: r.createdDate,
