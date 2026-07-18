@@ -344,6 +344,7 @@ export interface WixTransactionPayment {
   processingFee?: string;
   processingFeeEstimated?: boolean;
   processingFeeRatePct?: number;
+  serviceFee?: string;
   netAmount?: string;
   netAmountEstimated?: boolean;
   installments?: number;
