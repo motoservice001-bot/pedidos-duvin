@@ -96,6 +96,10 @@ function WixErrorNotice({ error, siteId }: { error: WixClientError; siteId?: str
 function AdminPage() {
   const childMatches = useChildMatches();
   if (childMatches.length > 0) return <Outlet />;
+  return <AdminDashboard />;
+}
+
+function AdminDashboard() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
