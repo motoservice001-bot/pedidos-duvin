@@ -340,12 +340,16 @@ export interface WixTransactionPayment {
   gatewayTransactionId?: string;
   chargebacksCount: number;
   giftCardId?: string;
-  // Detalhes vindos da Wix Payments API (Finanças > Todos os pagamentos)
+  // Detalhes derivados da Wix Cashier / Payments (Finanças > Todos os pagamentos)
   processingFee?: string;
-  serviceFee?: string;
+  processingFeeEstimated?: boolean;
+  processingFeeRatePct?: number;
   netAmount?: string;
+  netAmountEstimated?: boolean;
   installments?: number;
   installmentAmount?: string;
+  holderName?: string;
+  dashboardLink?: string;
 }
 
 export interface WixTransactionRefund {
@@ -362,69 +366,65 @@ export interface WixOrderPayments {
   error?: WixClientError | null;
 }
 
-function formatBRL(amount?: number | string, currency = "BRL"): string | undefined {
+function formatMoney(amount?: number | string, currency = "BRL"): string | undefined {
   if (amount === undefined || amount === null || amount === "") return undefined;
   const n = typeof amount === "string" ? Number(amount) : amount;
   if (!Number.isFinite(n)) return undefined;
   try {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(n);
   } catch {
-    return `R$ ${n.toFixed(2)}`;
+    return `${currency} ${n.toFixed(2)}`;
   }
 }
 
-async function fetchWixPaymentDetails(
+// Taxas aproximadas do Wix Payments Brasil (cartão de crédito). Não são
+// publicadas em API pública; ajustáveis via env WIX_FEE_PCT_1X / _2_6X / _7_12X.
+function estimateProcessingRatePct(installments: number): number {
+  const one = Number(process.env.WIX_FEE_PCT_1X ?? 3.85);
+  const mid = Number(process.env.WIX_FEE_PCT_2_6X ?? 3.85);
+  const long = Number(process.env.WIX_FEE_PCT_7_12X ?? 4.65);
+  if (!installments || installments <= 1) return one;
+  if (installments <= 6) return mid;
+  return long;
+}
+
+async function fetchCashierTransaction(
   siteId: string,
-  gatewayTransactionId: string,
+  transactionId: string,
 ): Promise<Partial<WixTransactionPayment> | null> {
-  const candidates = [
-    `/payment-transactions/v3/transactions/${encodeURIComponent(gatewayTransactionId)}`,
-    `/payments-transactions/v3/transactions/${encodeURIComponent(gatewayTransactionId)}`,
-    `/payment-transactions/v1/transactions/${encodeURIComponent(gatewayTransactionId)}`,
-  ];
-  for (const path of candidates) {
-    try {
-      const res = await wixFetch(path, { method: "GET", siteId });
-      const tx = res.transaction ?? res;
-      if (!tx || typeof tx !== "object") continue;
-      const currency = tx.amount?.currency ?? tx.currency ?? "BRL";
-      const fees: any[] = tx.fees ?? tx.feeDetails ?? [];
-      let processing = 0;
-      let service = 0;
-      for (const f of fees) {
-        const val = Number(f.amount?.value ?? f.amount ?? f.value ?? 0);
-        const type = String(f.type ?? f.name ?? "").toLowerCase();
-        if (type.includes("service")) service += val;
-        else processing += val;
-      }
-      const net =
-        Number(tx.netAmount?.value ?? tx.net?.value ?? tx.netAmount ?? 0) || undefined;
-      const installments =
-        Number(
-          tx.installments ??
-            tx.installmentsCount ??
-            tx.paymentMethodDetails?.installments ??
-            tx.creditCard?.installments ??
-            0,
-        ) || undefined;
-      const installmentAmount =
-        tx.installmentAmount?.value ??
-        tx.installmentAmount ??
-        tx.paymentMethodDetails?.installmentAmount?.value;
-      return {
-        processingFee: processing > 0 ? formatBRL(processing, currency) : undefined,
-        serviceFee: service > 0 ? formatBRL(service, currency) : undefined,
-        netAmount: net ? formatBRL(net, currency) : undefined,
-        installments,
-        installmentAmount: installmentAmount
-          ? formatBRL(installmentAmount, currency)
-          : undefined,
-      };
-    } catch {
-      continue;
-    }
+  try {
+    const res = await wixFetch(
+      `/payments/api/merchant/v2/transactions/${encodeURIComponent(transactionId)}`,
+      { method: "GET", siteId },
+    );
+    const tx = res.transaction ?? res;
+    if (!tx || typeof tx !== "object") return null;
+    const currency: string = tx.amount?.currency ?? "BRL";
+    const gross: number = Number(tx.amount?.amount ?? 0);
+    const pmd = tx.paymentMethodData ?? {};
+    const installments = Number(pmd.installments ?? 0) || undefined;
+    const installmentAmount =
+      installments && gross ? formatMoney(gross / installments, currency) : undefined;
+    const ratePct = estimateProcessingRatePct(installments ?? 1);
+    const processingFeeValue = gross ? (gross * ratePct) / 100 : undefined;
+    const netValue =
+      gross && processingFeeValue !== undefined ? gross - processingFeeValue : undefined;
+    return {
+      brand: pmd.network ?? undefined,
+      lastFour: pmd.lastFour ?? undefined,
+      holderName: pmd.holderName ?? undefined,
+      installments,
+      installmentAmount,
+      processingFee: formatMoney(processingFeeValue, currency),
+      processingFeeEstimated: true,
+      processingFeeRatePct: ratePct,
+      netAmount: formatMoney(netValue, currency),
+      netAmountEstimated: true,
+      dashboardLink: tx.providerDashboardLink ?? undefined,
+    };
+  } catch {
+    return null;
   }
-  return null;
 }
 
 export const getOrderPayments = createServerFn({ method: "GET" })
@@ -475,7 +475,7 @@ export const getOrderPayments = createServerFn({ method: "GET" })
       await Promise.all(
         payments.map(async (p) => {
           if (p.offline || !p.gatewayTransactionId) return;
-          const details = await fetchWixPaymentDetails(data.siteId, p.gatewayTransactionId);
+          const details = await fetchCashierTransaction(data.siteId, p.gatewayTransactionId);
           if (details) Object.assign(p, details);
         }),
       );
@@ -497,3 +497,4 @@ export const getOrderPayments = createServerFn({ method: "GET" })
       return { payments: [], refunds: [], error: toWixClientError(error) };
     }
   });
+
