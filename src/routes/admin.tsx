@@ -455,17 +455,23 @@ function PaymentDetailsPopover({
                     <dd className="text-right text-foreground">
                       {tx.offline ? "Offline" : "Online"}
                     </dd>
-                    {tx.installments && tx.installments > 1 && (
+                    {tx.installments !== undefined && (
                       <>
                         <dt>Parcelas</dt>
                         <dd className="text-right text-foreground">
-                          {tx.installments}x{tx.installmentAmount ? ` de ${tx.installmentAmount}` : ""}
+                          {tx.installments <= 1
+                            ? "1x (à vista)"
+                            : `${tx.installments}x${tx.installmentAmount ? ` de ${tx.installmentAmount}` : ""}`}
                         </dd>
                       </>
                     )}
                     {tx.processingFee && (
                       <>
-                        <dt>Taxa de processamento</dt>
+                        <dt>
+                          Taxa de processamento
+                          {tx.processingFeeEstimated ? " (estimada)" : ""}
+                          {tx.processingFeeRatePct ? ` · ${tx.processingFeeRatePct.toFixed(2)}%` : ""}
+                        </dt>
                         <dd className="text-right text-foreground">- {tx.processingFee}</dd>
                       </>
                     )}
@@ -477,7 +483,9 @@ function PaymentDetailsPopover({
                     )}
                     {tx.netAmount && (
                       <>
-                        <dt className="font-medium">Líquido</dt>
+                        <dt className="font-medium">
+                          Líquido{tx.netAmountEstimated ? " (estimado)" : ""}
+                        </dt>
                         <dd className="text-right font-semibold text-foreground">{tx.netAmount}</dd>
                       </>
                     )}
@@ -496,6 +504,22 @@ function PaymentDetailsPopover({
                       </>
                     )}
                   </dl>
+                  {tx.dashboardLink && (
+                    <a
+                      href={tx.dashboardLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block text-xs text-primary underline"
+                    >
+                      Ver valores exatos no painel do Wix →
+                    </a>
+                  )}
+                  {tx.netAmountEstimated && (
+                    <p className="mt-1 text-[10px] italic text-muted-foreground">
+                      A API pública do Wix não expõe taxa e líquido reais. Os valores acima são estimados; use o link do painel para os oficiais.
+                    </p>
+                  )}
+
                 </li>
               ))}
             </ul>
