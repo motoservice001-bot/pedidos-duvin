@@ -142,17 +142,29 @@ function ReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {paymentsQ.data?.payments.map((tx) => (
-                  <tr key={tx.id}>
-                    <td>{tx.method}{tx.brand ? ` (${tx.brand})` : ""}{tx.lastFour ? ` •••• ${tx.lastFour}` : ""}</td>
-                    <td className="right">{tx.amount}</td>
-                    <td className="right">{tx.installments && tx.installments > 1 ? `${tx.installments}x${tx.installmentAmount ? ` de ${tx.installmentAmount}` : ""}` : "—"}</td>
-                    <td className="right">{tx.processingFee ? `- ${tx.processingFee}` : "—"}</td>
-                    <td className="right">{tx.serviceFee ? `- ${tx.serviceFee}` : "—"}</td>
-                    <td className="right"><strong>{tx.netAmount ?? "—"}</strong></td>
+                {paymentsQ.data?.payments?.length ? (
+                  paymentsQ.data.payments.map((tx) => (
+                    <tr key={tx.id}>
+                      <td>{tx.method}{tx.brand ? ` (${tx.brand})` : ""}{tx.lastFour ? ` •••• ${tx.lastFour}` : ""}</td>
+                      <td className="right">{tx.amount}</td>
+                      <td className="right">{tx.installments && tx.installments > 1 ? `${tx.installments}x${tx.installmentAmount ? ` de ${tx.installmentAmount}` : ""}` : "—"}</td>
+                      <td className="right">{tx.processingFee ? `- ${tx.processingFee}` : "—"}</td>
+                      <td className="right">{tx.serviceFee ? `- ${tx.serviceFee}` : "—"}</td>
+                      <td className="right"><strong>{tx.netAmount ?? "—"}</strong></td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td>{order.paymentStatus ?? "—"}</td>
+                    <td className="right">{order.priceSummary?.total?.formattedAmount ?? "—"}</td>
+                    <td className="right">—</td>
+                    <td className="right">—</td>
+                    <td className="right">—</td>
+                    <td className="right">—</td>
                   </tr>
-                ))}
+                )}
               </tbody>
+
             </table>
 
             <h2>Resumo</h2>
