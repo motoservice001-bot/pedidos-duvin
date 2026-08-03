@@ -113,13 +113,14 @@ function AdminDashboard() {
   });
 
   const sites = sitesQ.data?.sites ?? [];
-  const selectedSite = search.site ?? sites[0]?.id;
+  const siteIsAllowed = sites.some((s) => s.id === search.site);
+  const selectedSite = siteIsAllowed ? search.site : sites[0]?.id;
 
   useEffect(() => {
-    if (!search.site && sites[0]?.id) {
+    if (sites.length > 0 && !siteIsAllowed && sites[0]?.id) {
       navigate({ search: { ...search, site: sites[0].id }, replace: true });
     }
-  }, [sites, search, navigate]);
+  }, [sites, siteIsAllowed, search, navigate]);
 
   const ordersQ = useQuery({
     queryKey: ["wix", "orders", selectedSite],
