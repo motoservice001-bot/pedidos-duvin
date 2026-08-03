@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useChildMatches } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -48,6 +48,12 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function OrderPage() {
+  const childMatches = useChildMatches();
+  if (childMatches.length > 0) return <Outlet />;
+  return <OrderDetailPage />;
+}
+
+function OrderDetailPage() {
   const { orderId } = Route.useParams();
   const { site } = Route.useSearch();
 
