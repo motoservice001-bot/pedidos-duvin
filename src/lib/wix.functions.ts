@@ -114,12 +114,15 @@ export const listSites = createServerFn({ method: "GET" }).handler(async () => {
     viewUrl: s.viewUrl,
     published: s.published,
   }));
-  const ALLOWED = "pontello duvin";
-  const filtered = sites.filter((s) => {
-    const label = `${s.displayName ?? ""} ${s.name ?? ""}`.trim().toLowerCase();
-    return label.includes(ALLOWED);
-  });
-  return { sites: filtered };
+  // Somente o site de produção (www.pontelloduvin.com.br). As cópias
+  // ("Pontello Duvin (cópia)", "Pontello Duvin Vinhos") não têm permissão
+  // de leitura de pedidos e causavam erro de permissão no painel.
+  const ALLOWED_ID = "01c4e7df-9055-44cb-9ab7-668e1a5e0769";
+  const ALLOWED_NAME = "pontello-duvin";
+  const filtered = sites.filter(
+    (s) => s.id === ALLOWED_ID || (s.name ?? "").toLowerCase() === ALLOWED_NAME,
+  );
+  return { sites: filtered.length > 0 ? filtered : sites };
 
 });
 

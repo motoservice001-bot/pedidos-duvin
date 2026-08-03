@@ -113,13 +113,14 @@ function AdminDashboard() {
   });
 
   const sites = sitesQ.data?.sites ?? [];
-  const selectedSite = search.site ?? sites[0]?.id;
+  const siteIsAllowed = sites.some((s) => s.id === search.site);
+  const selectedSite = siteIsAllowed ? search.site : sites[0]?.id;
 
   useEffect(() => {
-    if (!search.site && sites[0]?.id) {
+    if (sites.length > 0 && !siteIsAllowed && sites[0]?.id) {
       navigate({ search: { ...search, site: sites[0].id }, replace: true });
     }
-  }, [sites, search, navigate]);
+  }, [sites, siteIsAllowed, search, navigate]);
 
   const ordersQ = useQuery({
     queryKey: ["wix", "orders", selectedSite],
@@ -162,22 +163,28 @@ function AdminDashboard() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Select
-              value={selectedSite}
-              onValueChange={(v) => navigate({ search: { site: v, order: undefined } })}
-              disabled={sitesQ.isLoading || sites.length === 0}
-            >
-              <SelectTrigger className="w-[260px]">
-                <SelectValue placeholder={sitesQ.isLoading ? "Carregando sites…" : "Selecione um site"} />
-              </SelectTrigger>
-              <SelectContent>
-                {sites.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.displayName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {sites.length > 1 ? (
+              <Select
+                value={selectedSite}
+                onValueChange={(v) => navigate({ search: { site: v, order: undefined } })}
+                disabled={sitesQ.isLoading || sites.length === 0}
+              >
+                <SelectTrigger className="w-[260px]">
+                  <SelectValue placeholder={sitesQ.isLoading ? "Carregando sites…" : "Selecione um site"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {sites.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.displayName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <span className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
+                {sitesQ.isLoading ? "Carregando site…" : (sites[0]?.displayName ?? "Nenhum site")}
+              </span>
+            )}
             <Button variant="outline" onClick={() => ordersQ.refetch()} disabled={!selectedSite || ordersQ.isFetching}>
               {ordersQ.isFetching ? "Atualizando…" : "Atualizar"}
             </Button>
