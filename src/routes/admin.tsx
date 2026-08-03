@@ -163,22 +163,28 @@ function AdminDashboard() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Select
-              value={selectedSite}
-              onValueChange={(v) => navigate({ search: { site: v, order: undefined } })}
-              disabled={sitesQ.isLoading || sites.length === 0}
-            >
-              <SelectTrigger className="w-[260px]">
-                <SelectValue placeholder={sitesQ.isLoading ? "Carregando sites…" : "Selecione um site"} />
-              </SelectTrigger>
-              <SelectContent>
-                {sites.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.displayName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {sites.length > 1 ? (
+              <Select
+                value={selectedSite}
+                onValueChange={(v) => navigate({ search: { site: v, order: undefined } })}
+                disabled={sitesQ.isLoading || sites.length === 0}
+              >
+                <SelectTrigger className="w-[260px]">
+                  <SelectValue placeholder={sitesQ.isLoading ? "Carregando sites…" : "Selecione um site"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {sites.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.displayName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <span className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
+                {sitesQ.isLoading ? "Carregando site…" : (sites[0]?.displayName ?? "Nenhum site")}
+              </span>
+            )}
             <Button variant="outline" onClick={() => ordersQ.refetch()} disabled={!selectedSite || ordersQ.isFetching}>
               {ordersQ.isFetching ? "Atualizando…" : "Atualizar"}
             </Button>
