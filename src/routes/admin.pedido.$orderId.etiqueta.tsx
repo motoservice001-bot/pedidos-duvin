@@ -128,6 +128,7 @@ function LabelPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </>
   );
