@@ -26,7 +26,7 @@ function formatDate(iso?: string) {
 
 function ReportPage() {
   const { orderId } = Route.useParams();
-  const { site } = Route.useSearch();
+  const { site, print } = Route.useSearch();
   const getOrderFn = useServerFn(getOrder);
   const getPaymentsFn = useServerFn(getOrderPayments);
 
