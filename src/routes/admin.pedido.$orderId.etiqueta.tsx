@@ -21,7 +21,7 @@ export const Route = createFileRoute("/admin/pedido/$orderId/etiqueta")({
 
 function LabelPage() {
   const { orderId } = Route.useParams();
-  const { site } = Route.useSearch();
+  const { site, print } = Route.useSearch();
   const getOrderFn = useServerFn(getOrder);
   const orderQ = useQuery({
     queryKey: ["wix", "order", site, orderId],
@@ -33,13 +33,13 @@ function LabelPage() {
     if (orderQ.data?.order) {
       const prev = document.title;
       document.title = `Pedido-${orderNumber}-etiqueta`;
-      const t = setTimeout(() => window.print(), 400);
+      const t = print === "1" ? setTimeout(() => window.print(), 400) : undefined;
       return () => {
-        clearTimeout(t);
+        if (t) clearTimeout(t);
         document.title = prev;
       };
     }
-  }, [orderQ.data, orderNumber]);
+  }, [orderQ.data, orderNumber, print]);
 
 
   const order: any = orderQ.data?.order;
