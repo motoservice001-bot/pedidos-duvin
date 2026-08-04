@@ -28,12 +28,19 @@ function LabelPage() {
     queryFn: () => getOrderFn({ data: { siteId: site, orderId } }),
   });
 
+  const orderNumber = (orderQ.data?.order as any)?.number ?? orderId;
   useEffect(() => {
     if (orderQ.data?.order) {
+      const prev = document.title;
+      document.title = `Pedido-${orderNumber}-etiqueta`;
       const t = setTimeout(() => window.print(), 400);
-      return () => clearTimeout(t);
+      return () => {
+        clearTimeout(t);
+        document.title = prev;
+      };
     }
-  }, [orderQ.data]);
+  }, [orderQ.data, orderNumber]);
+
 
   const order: any = orderQ.data?.order;
   const contact = order?.billingInfo?.contactDetails ?? order?.recipientInfo?.contactDetails ?? {};
