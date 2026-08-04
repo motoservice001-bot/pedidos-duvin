@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { getOrder, getOrderPayments, type WixAddress } from "@/lib/wix.functions";
 
-const search = z.object({ site: z.string().min(1) });
+const search = z.object({ site: z.string().min(1), print: z.string().optional() });
 
 export const Route = createFileRoute("/admin/pedido/$orderId/relatorio")({
   head: () => ({
