@@ -45,13 +45,13 @@ function ReportPage() {
     if (ready) {
       const prev = document.title;
       document.title = `Pedido-${orderNumber}-relatorio`;
-      const t = setTimeout(() => window.print(), 500);
+      const t = print === "1" ? setTimeout(() => window.print(), 500) : undefined;
       return () => {
-        clearTimeout(t);
+        if (t) clearTimeout(t);
         document.title = prev;
       };
     }
-  }, [ready, orderNumber]);
+  }, [ready, orderNumber, print]);
 
 
   const order: any = orderQ.data?.order;
