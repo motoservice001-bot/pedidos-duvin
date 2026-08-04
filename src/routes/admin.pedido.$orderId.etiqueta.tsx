@@ -68,16 +68,29 @@ function LabelPage() {
         .label .sec-title { font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #444; }
         .label .big { font-size: 12pt; font-weight: 700; }
         .label .row { display: flex; justify-content: space-between; gap: 6mm; }
+        @media screen {
+          .preview-sheet { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 4mm; border-radius: 4px; }
+        }
       `}</style>
-      <div className="p-6 print:p-0 flex flex-col items-center">
-        <div className="no-print mb-4 flex gap-2">
+      <div className="min-h-screen bg-muted p-6 print:bg-white print:p-0 flex flex-col items-center">
+        <div className="no-print mb-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-2 text-sm text-muted-foreground">Prévia da etiqueta</span>
           <button onClick={() => window.print()} className="rounded bg-black px-3 py-1.5 text-sm text-white">
             Imprimir
           </button>
-          <button onClick={() => window.close()} className="rounded border px-3 py-1.5 text-sm">
+          <Link
+            to="/admin/pedido/$orderId"
+            params={{ orderId }}
+            search={{ site }}
+            className="rounded border bg-background px-3 py-1.5 text-sm"
+          >
+            Voltar ao pedido
+          </Link>
+          <button onClick={() => window.close()} className="rounded border bg-background px-3 py-1.5 text-sm">
             Fechar
           </button>
         </div>
+        <div className="preview-sheet">
         {orderQ.isLoading && <p>Carregando…</p>}
         {order && (
           <div className="label">
