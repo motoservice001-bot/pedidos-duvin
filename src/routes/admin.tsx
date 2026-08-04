@@ -250,12 +250,12 @@ function AdminDashboard() {
                 </Button>
                 <Button size="sm" variant="outline" asChild>
                   <a href={`/admin/pedido/${search.order}/etiqueta?site=${selectedSite}`} target="_blank" rel="noopener">
-                    <Printer className="mr-2 h-4 w-4" /> Etiqueta
+                    <Printer className="mr-2 h-4 w-4" /> Ver etiqueta
                   </a>
                 </Button>
                 <Button size="sm" variant="outline" asChild>
                   <a href={`/admin/pedido/${search.order}/relatorio?site=${selectedSite}`} target="_blank" rel="noopener">
-                    <FileText className="mr-2 h-4 w-4" /> Relatório PDF
+                    <FileText className="mr-2 h-4 w-4" /> Ver relatório PDF
                   </a>
                 </Button>
               </div>
@@ -317,13 +317,13 @@ function OrdersTable({
             <TableCell className="text-right">{o.total}</TableCell>
             <TableCell className="text-right">
               <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Imprimir etiqueta de envio">
-                  <a href={`/admin/pedido/${o.id}/etiqueta?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Imprimir etiqueta">
+                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Ver prévia da etiqueta de envio">
+                  <a href={`/admin/pedido/${o.id}/etiqueta?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Ver etiqueta">
                     <Printer className="h-4 w-4" />
                   </a>
                 </Button>
-                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Imprimir relatório PDF">
-                  <a href={`/admin/pedido/${o.id}/relatorio?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Imprimir relatório">
+                <Button asChild variant="ghost" size="icon" className="h-7 w-7" title="Ver prévia do relatório PDF">
+                  <a href={`/admin/pedido/${o.id}/relatorio?site=${siteId ?? ""}`} target="_blank" rel="noopener" aria-label="Ver relatório">
                     <FileText className="h-4 w-4" />
                   </a>
                 </Button>

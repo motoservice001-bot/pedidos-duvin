@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { getOrder, type WixAddress } from "@/lib/wix.functions";
 
-const search = z.object({ site: z.string().min(1) });
+const search = z.object({ site: z.string().min(1), print: z.string().optional() });
 
 export const Route = createFileRoute("/admin/pedido/$orderId/etiqueta")({
   head: () => ({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/admin/pedido/$orderId/etiqueta")({
 
 function LabelPage() {
   const { orderId } = Route.useParams();
-  const { site } = Route.useSearch();
+  const { site, print } = Route.useSearch();
   const getOrderFn = useServerFn(getOrder);
   const orderQ = useQuery({
     queryKey: ["wix", "order", site, orderId],
@@ -33,13 +33,13 @@ function LabelPage() {
     if (orderQ.data?.order) {
       const prev = document.title;
       document.title = `Pedido-${orderNumber}-etiqueta`;
-      const t = setTimeout(() => window.print(), 400);
+      const t = print === "1" ? setTimeout(() => window.print(), 400) : undefined;
       return () => {
-        clearTimeout(t);
+        if (t) clearTimeout(t);
         document.title = prev;
       };
     }
-  }, [orderQ.data, orderNumber]);
+  }, [orderQ.data, orderNumber, print]);
 
 
   const order: any = orderQ.data?.order;
@@ -68,16 +68,29 @@ function LabelPage() {
         .label .sec-title { font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #444; }
         .label .big { font-size: 12pt; font-weight: 700; }
         .label .row { display: flex; justify-content: space-between; gap: 6mm; }
+        @media screen {
+          .preview-sheet { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 4mm; border-radius: 4px; }
+        }
       `}</style>
-      <div className="p-6 print:p-0 flex flex-col items-center">
-        <div className="no-print mb-4 flex gap-2">
+      <div className="min-h-screen bg-muted p-6 print:bg-white print:p-0 flex flex-col items-center">
+        <div className="no-print mb-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-2 text-sm text-muted-foreground">Prévia da etiqueta</span>
           <button onClick={() => window.print()} className="rounded bg-black px-3 py-1.5 text-sm text-white">
             Imprimir
           </button>
-          <button onClick={() => window.close()} className="rounded border px-3 py-1.5 text-sm">
+          <Link
+            to="/admin/pedido/$orderId"
+            params={{ orderId }}
+            search={{ site }}
+            className="rounded border bg-background px-3 py-1.5 text-sm"
+          >
+            Voltar ao pedido
+          </Link>
+          <button onClick={() => window.close()} className="rounded border bg-background px-3 py-1.5 text-sm">
             Fechar
           </button>
         </div>
+        <div className="preview-sheet">
         {orderQ.isLoading && <p>Carregando…</p>}
         {order && (
           <div className="label">
@@ -115,6 +128,7 @@ function LabelPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </>
   );

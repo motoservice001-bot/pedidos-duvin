@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { getOrder, getOrderPayments, type WixAddress } from "@/lib/wix.functions";
 
-const search = z.object({ site: z.string().min(1) });
+const search = z.object({ site: z.string().min(1), print: z.string().optional() });
 
 export const Route = createFileRoute("/admin/pedido/$orderId/relatorio")({
   head: () => ({
@@ -26,7 +26,7 @@ function formatDate(iso?: string) {
 
 function ReportPage() {
   const { orderId } = Route.useParams();
-  const { site } = Route.useSearch();
+  const { site, print } = Route.useSearch();
   const getOrderFn = useServerFn(getOrder);
   const getPaymentsFn = useServerFn(getOrderPayments);
 
@@ -45,13 +45,13 @@ function ReportPage() {
     if (ready) {
       const prev = document.title;
       document.title = `Pedido-${orderNumber}-relatorio`;
-      const t = setTimeout(() => window.print(), 500);
+      const t = print === "1" ? setTimeout(() => window.print(), 500) : undefined;
       return () => {
-        clearTimeout(t);
+        if (t) clearTimeout(t);
         document.title = prev;
       };
     }
-  }, [ready, orderNumber]);
+  }, [ready, orderNumber, print]);
 
 
   const order: any = orderQ.data?.order;
@@ -73,16 +73,29 @@ function ReportPage() {
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
         .grid > div span:first-child { display: block; font-size: 8pt; text-transform: uppercase; color: #666; }
         .right { text-align: right; }
+        @media screen {
+          .preview-sheet { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.15); border-radius: 4px; padding: 15mm; max-width: 210mm; margin: 0 auto; }
+        }
       `}</style>
-      <div className="p-6 print:p-0">
-        <div className="no-print mb-4 flex justify-center gap-2">
+      <div className="min-h-screen bg-muted p-6 print:bg-white print:p-0">
+        <div className="no-print mb-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-2 text-sm text-muted-foreground">Prévia do relatório</span>
           <button onClick={() => window.print()} className="rounded bg-black px-3 py-1.5 text-sm text-white">
             Imprimir / Salvar PDF
           </button>
-          <button onClick={() => window.close()} className="rounded border px-3 py-1.5 text-sm">
+          <Link
+            to="/admin/pedido/$orderId"
+            params={{ orderId }}
+            search={{ site }}
+            className="rounded border bg-background px-3 py-1.5 text-sm"
+          >
+            Voltar ao pedido
+          </Link>
+          <button onClick={() => window.close()} className="rounded border bg-background px-3 py-1.5 text-sm">
             Fechar
           </button>
         </div>
+        <div className="preview-sheet">
         {orderQ.isLoading && <p className="text-center">Carregando…</p>}
         {order && (
           <div className="report">
@@ -183,6 +196,7 @@ function ReportPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </>
   );
