@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { getOrder, type WixAddress } from "@/lib/wix.functions";
 
-const search = z.object({ site: z.string().min(1) });
+const search = z.object({ site: z.string().min(1), print: z.string().optional() });
 
 export const Route = createFileRoute("/admin/pedido/$orderId/etiqueta")({
   head: () => ({
