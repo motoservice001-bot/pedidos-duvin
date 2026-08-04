@@ -40,12 +40,19 @@ function ReportPage() {
   });
 
   const ready = orderQ.data?.order && !paymentsQ.isLoading;
+  const orderNumber = (orderQ.data?.order as any)?.number ?? orderId;
   useEffect(() => {
     if (ready) {
+      const prev = document.title;
+      document.title = `Pedido-${orderNumber}-relatorio`;
       const t = setTimeout(() => window.print(), 500);
-      return () => clearTimeout(t);
+      return () => {
+        clearTimeout(t);
+        document.title = prev;
+      };
     }
-  }, [ready]);
+  }, [ready, orderNumber]);
+
 
   const order: any = orderQ.data?.order;
   const contact = order?.billingInfo?.contactDetails ?? order?.recipientInfo?.contactDetails ?? {};
