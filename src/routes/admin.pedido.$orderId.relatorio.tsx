@@ -196,6 +196,7 @@ function ReportPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </>
   );
