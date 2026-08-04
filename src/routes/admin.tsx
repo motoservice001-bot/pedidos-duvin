@@ -250,12 +250,12 @@ function AdminDashboard() {
                 </Button>
                 <Button size="sm" variant="outline" asChild>
                   <a href={`/admin/pedido/${search.order}/etiqueta?site=${selectedSite}`} target="_blank" rel="noopener">
-                    <Printer className="mr-2 h-4 w-4" /> Etiqueta
+                    <Printer className="mr-2 h-4 w-4" /> Ver etiqueta
                   </a>
                 </Button>
                 <Button size="sm" variant="outline" asChild>
                   <a href={`/admin/pedido/${search.order}/relatorio?site=${selectedSite}`} target="_blank" rel="noopener">
-                    <FileText className="mr-2 h-4 w-4" /> Relatório PDF
+                    <FileText className="mr-2 h-4 w-4" /> Ver relatório PDF
                   </a>
                 </Button>
               </div>
