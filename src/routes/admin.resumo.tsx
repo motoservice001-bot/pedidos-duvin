@@ -165,7 +165,7 @@ function SummaryPage() {
 
             {q.isLoading && <p style={{ marginTop: "6mm" }}>Carregando…</p>}
             {q.data?.error && (
-              <p style={{ marginTop: "6mm", color: "#b00" }}>{q.data.error.message}</p>
+              <p style={{ marginTop: "6mm", color: "#b00" }}>{q.data.error.message} — {q.data.error.detail}</p>
             )}
 
             {!q.isLoading && !q.data?.error && (
