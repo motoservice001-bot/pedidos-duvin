@@ -258,6 +258,7 @@ function mapOrder(o: any): WixOrderSummary {
     paymentStatus: o.paymentStatus ?? "UNKNOWN",
     fulfillmentStatus: o.fulfillmentStatus ?? "UNKNOWN",
     total: totalFormatted,
+    totalAmount: Number(o.priceSummary?.total?.amount ?? 0) || 0,
     currency: o.currency ?? "",
     buyerEmail: o.buyerInfo?.email ?? contact.email ?? "—",
     buyerName: `${first} ${last}`.trim() || "—",
