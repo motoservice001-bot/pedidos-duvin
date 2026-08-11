@@ -178,6 +178,7 @@ export interface WixOrderSummary {
   paymentStatus: string;
   fulfillmentStatus: string;
   total: string;
+  totalAmount: number;
   currency: string;
   buyerEmail: string;
   buyerName: string;
