@@ -326,13 +326,12 @@ export const listOrdersRange = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }) => {
     try {
-      const filter: Record<string, any> = {};
-      if (data.from || data.to) {
-        filter.createdDate = {
-          ...(data.from ? { $gte: data.from } : {}),
-          ...(data.to ? { $lte: data.to } : {}),
-        };
-      }
+      const conditions: Record<string, any>[] = [];
+      if (data.from) conditions.push({ createdDate: { $gte: data.from } });
+      if (data.to) conditions.push({ createdDate: { $lte: data.to } });
+      const filter: Record<string, any> =
+        conditions.length === 0 ? {} : conditions.length === 1 ? conditions[0] : { $and: conditions };
+
       const orders: WixOrderSummary[] = [];
       let cursor: string | undefined;
       for (let page = 0; page < 20; page++) {
