@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminResumoRouteImport } from './routes/admin.resumo'
 import { Route as AdminPedidoOrderIdRouteImport } from './routes/admin.pedido.$orderId'
 import { Route as AdminPedidoOrderIdRelatorioRouteImport } from './routes/admin.pedido.$orderId.relatorio'
 import { Route as AdminPedidoOrderIdEtiquetaRouteImport } from './routes/admin.pedido.$orderId.etiqueta'
@@ -30,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminResumoRoute = AdminResumoRouteImport.update({
+  id: '/resumo',
+  path: '/resumo',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminPedidoOrderIdRoute = AdminPedidoOrderIdRouteImport.update({
   id: '/pedido/$orderId',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/resumo': typeof AdminResumoRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
   '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/resumo': typeof AdminResumoRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
   '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/resumo': typeof AdminResumoRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
   '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/resumo'
     | '/admin/pedido/$orderId'
     | '/admin/pedido/$orderId/etiqueta'
     | '/admin/pedido/$orderId/relatorio'
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/resumo'
     | '/admin/pedido/$orderId'
     | '/admin/pedido/$orderId/etiqueta'
     | '/admin/pedido/$orderId/relatorio'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/resumo'
     | '/admin/pedido/$orderId'
     | '/admin/pedido/$orderId/etiqueta'
     | '/admin/pedido/$orderId/relatorio'
@@ -129,6 +141,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/resumo': {
+      id: '/admin/resumo'
+      path: '/resumo'
+      fullPath: '/admin/resumo'
+      preLoaderRoute: typeof AdminResumoRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/pedido/$orderId': {
       id: '/admin/pedido/$orderId'
@@ -168,10 +187,12 @@ const AdminPedidoOrderIdRouteWithChildren =
   AdminPedidoOrderIdRoute._addFileChildren(AdminPedidoOrderIdRouteChildren)
 
 interface AdminRouteChildren {
+  AdminResumoRoute: typeof AdminResumoRoute
   AdminPedidoOrderIdRoute: typeof AdminPedidoOrderIdRouteWithChildren
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminResumoRoute: AdminResumoRoute,
   AdminPedidoOrderIdRoute: AdminPedidoOrderIdRouteWithChildren,
 }
 
@@ -185,13 +206,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

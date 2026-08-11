@@ -188,6 +188,12 @@ function AdminDashboard() {
             <Button variant="outline" onClick={() => ordersQ.refetch()} disabled={!selectedSite || ordersQ.isFetching}>
               {ordersQ.isFetching ? "Atualizando…" : "Atualizar"}
             </Button>
+            <Button variant="outline" asChild disabled={!selectedSite}>
+              <a href={`/admin/resumo?site=${selectedSite ?? ""}`} target="_blank" rel="noopener">
+                <FileText className="mr-2 h-4 w-4" />
+                Resumo de pedidos
+              </a>
+            </Button>
             <Button variant="outline" asChild>
               <a
                 href="https://www.pontelloduvin.com.br/"

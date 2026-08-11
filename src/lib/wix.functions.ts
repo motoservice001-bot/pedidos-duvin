@@ -178,6 +178,7 @@ export interface WixOrderSummary {
   paymentStatus: string;
   fulfillmentStatus: string;
   total: string;
+  totalAmount: number;
   currency: string;
   buyerEmail: string;
   buyerName: string;
@@ -257,6 +258,7 @@ function mapOrder(o: any): WixOrderSummary {
     paymentStatus: o.paymentStatus ?? "UNKNOWN",
     fulfillmentStatus: o.fulfillmentStatus ?? "UNKNOWN",
     total: totalFormatted,
+    totalAmount: Number(o.priceSummary?.total?.amount ?? 0) || 0,
     currency: o.currency ?? "",
     buyerEmail: o.buyerInfo?.email ?? contact.email ?? "—",
     buyerName: `${first} ${last}`.trim() || "—",
@@ -306,6 +308,52 @@ export const listOrders = createServerFn({ method: "GET" })
         }),
       });
       const orders: WixOrderSummary[] = (res.orders ?? []).map(mapOrder);
+      return { orders, error: null };
+    } catch (error) {
+      return { orders: [], error: toWixClientError(error) };
+    }
+  });
+
+export const listOrdersRange = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z
+      .object({
+        siteId: z.string().min(1),
+        from: z.string().optional(),
+        to: z.string().optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    try {
+      const conditions: Record<string, any>[] = [];
+      if (data.from) conditions.push({ createdDate: { $gte: data.from } });
+      if (data.to) conditions.push({ createdDate: { $lte: data.to } });
+      const filter: Record<string, any> =
+        conditions.length === 0 ? {} : conditions.length === 1 ? conditions[0] : { $and: conditions };
+
+      const orders: WixOrderSummary[] = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < 20; page++) {
+        const body = cursor
+          ? { search: { cursorPaging: { limit: 100, cursor } } }
+          : {
+              search: {
+                ...(Object.keys(filter).length ? { filter } : {}),
+                cursorPaging: { limit: 100 },
+                sort: [{ fieldName: "createdDate", order: "DESC" }],
+              },
+            };
+        const res = await wixFetch("/ecom/v1/orders/search", {
+          method: "POST",
+          siteId: data.siteId,
+          body: JSON.stringify(body),
+        });
+        const batch: WixOrderSummary[] = (res.orders ?? []).map(mapOrder);
+        orders.push(...batch);
+        cursor = res.metadata?.cursors?.next ?? res.pagingMetadata?.cursors?.next;
+        if (!cursor || batch.length === 0) break;
+      }
       return { orders, error: null };
     } catch (error) {
       return { orders: [], error: toWixClientError(error) };
