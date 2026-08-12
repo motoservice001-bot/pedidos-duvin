@@ -203,7 +203,7 @@ function SummaryPage() {
                           {o.buyerEmail && o.buyerEmail !== "—" ? ` — ${o.buyerEmail}` : ""}
                         </td>
                         <td>{formatPhone(o.buyerPhone)}</td>
-                        <td>{o.paymentStatus}</td>
+                        <td>{o.payment.paymentMethod}</td>
                         <td className="right">{o.total}</td>
                       </tr>
                     ))
