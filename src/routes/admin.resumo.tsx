@@ -175,15 +175,15 @@ function SummaryPage() {
                     <th>Pedido</th>
                     <th>Data</th>
                     <th>Cliente</th>
+                    <th>Contato</th>
                     <th>Pagamento</th>
-                    <th>Envio</th>
                     <th className="right">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   {orders.length === 0 ? (
                     <tr>
-                      <td colSpan={6}>Nenhum pedido no período.</td>
+                      <td colSpan={5}>Nenhum pedido no período.</td>
                     </tr>
                   ) : (
                     orders.map((o) => (
@@ -194,8 +194,8 @@ function SummaryPage() {
                           {o.buyerName}
                           {o.buyerEmail && o.buyerEmail !== "—" ? ` — ${o.buyerEmail}` : ""}
                         </td>
+                        <td>{o.buyerPhone}</td>
                         <td>{o.paymentStatus}</td>
-                        <td>{o.fulfillmentStatus}</td>
                         <td className="right">{o.total}</td>
                       </tr>
                     ))
