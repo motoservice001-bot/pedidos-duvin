@@ -203,7 +203,7 @@ function SummaryPage() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={5}>{orders.length} pedido(s)</td>
+                    <td colSpan={4}>{orders.length} pedido(s)</td>
                     <td className="right">{formatBRL(total)}</td>
                   </tr>
                 </tfoot>
