@@ -150,6 +150,7 @@ export interface WixAddress {
 export interface WixPaymentInfo {
   status: string;
   channel: string;
+  paymentMethod?: string;
   paid?: WixMoney;
   authorized?: WixMoney;
   refunded?: WixMoney;
