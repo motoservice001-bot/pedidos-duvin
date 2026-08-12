@@ -150,6 +150,7 @@ export interface WixAddress {
 export interface WixPaymentInfo {
   status: string;
   channel: string;
+  paymentMethod?: string;
   paid?: WixMoney;
   authorized?: WixMoney;
   refunded?: WixMoney;
@@ -234,6 +235,45 @@ function getOrderAddress(order: any): WixAddress | undefined {
   return undefined;
 }
 
+function formatPaymentMethod(raw?: string): string {
+  if (!raw) return "—";
+  const key = raw.trim().toLowerCase().replace(/\s+/g, "").replace(/[_-]/g, "");
+  const map: Record<string, string> = {
+    creditcard: "Cartão de crédito",
+    credit: "Cartão de crédito",
+    card: "Cartão",
+    debit: "Cartão de débito",
+    debitcard: "Cartão de débito",
+    pix: "PIX",
+    boleto: "Boleto",
+    boletoentrega: "Boleto",
+    banktransfer: "Transferência bancária",
+    transfer: "Transferência bancária",
+    wallet: "Carteira digital",
+    mercadopago: "Mercado Pago",
+    paypal: "PayPal",
+    pagseguro: "PagSeguro",
+    stripe: "Stripe",
+    cash: "Dinheiro",
+    offline: "Pagamento offline",
+    free: "Gratuito",
+    other: "Outro",
+  };
+  return map[key] ?? raw;
+}
+
+function getPaymentMethod(o: any): string {
+  const raw =
+    o.paymentInfo?.paymentMethod ??
+    o.paymentInfo?.paymentMethodName ??
+    o.latestPaymentInfo?.paymentMethod ??
+    o.latestPaymentInfo?.paymentMethodName ??
+    o.paymentMethod ??
+    o.paymentMethodName ??
+    "";
+  return formatPaymentMethod(raw);
+}
+
 function mapOrder(o: any): WixOrderSummary {
   const contact = o.billingInfo?.contactDetails ?? o.recipientInfo?.contactDetails ?? {};
   const first = contact.firstName ?? "";
@@ -267,6 +307,7 @@ function mapOrder(o: any): WixOrderSummary {
     payment: {
       status: o.paymentStatus ?? "UNKNOWN",
       channel: o.channelInfo?.type ?? "—",
+      paymentMethod: getPaymentMethod(o),
       paid: bs.paid,
       authorized: bs.authorized,
       refunded: bs.refunded,
