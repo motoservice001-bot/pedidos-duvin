@@ -397,6 +397,7 @@ export const listOrdersRange = createServerFn({ method: "GET" })
         cursor = res.metadata?.cursors?.next ?? res.pagingMetadata?.cursors?.next;
         if (!cursor || batch.length === 0) break;
       }
+      await enrichPaymentMethods(data.siteId, orders);
       return { orders, error: null };
     } catch (error) {
       return { orders: [], error: toWixClientError(error) };
