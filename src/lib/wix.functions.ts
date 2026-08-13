@@ -334,6 +334,49 @@ function mapOrder(o: any): WixOrderSummary {
 
 
 
+async function fetchOrderPaymentMethod(
+  siteId: string,
+  orderId: string,
+): Promise<string | undefined> {
+  try {
+    const res = await wixFetch(`/ecom/v1/payments/orders/${encodeURIComponent(orderId)}`, {
+      method: "GET",
+      siteId,
+    });
+    const payments: any[] = res.orderTransactions?.payments ?? [];
+    const names = payments
+      .map((p) => {
+        const r = p.regularPaymentDetails;
+        if (!r) return p.giftcardPaymentDetails ? "Gift Card" : undefined;
+        return (
+          r.paymentMethodName?.buyerLanguageName ??
+          r.paymentMethodName?.siteLanguageName ??
+          r.paymentMethod
+        );
+      })
+      .filter(Boolean)
+      .map((n: string) => formatPaymentMethod(n));
+    const unique = Array.from(new Set(names));
+    return unique.length ? unique.join(" + ") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function enrichPaymentMethods(siteId: string, orders: WixOrderSummary[]) {
+  const queue = [...orders];
+  const workers = Array.from({ length: 6 }, async () => {
+    while (queue.length) {
+      const o = queue.shift();
+      if (!o) break;
+      if (o.payment.paymentMethod && o.payment.paymentMethod !== "—") continue;
+      const method = await fetchOrderPaymentMethod(siteId, o.id);
+      if (method) o.payment.paymentMethod = method;
+    }
+  });
+  await Promise.all(workers);
+}
+
 export const listOrders = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z.object({ siteId: z.string().min(1), limit: z.number().int().min(1).max(100).optional() }).parse(data),
