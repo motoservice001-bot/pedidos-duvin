@@ -5,13 +5,13 @@ import heroSite from "@/assets/hero-site.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pedidos DuVin | Painel de pedidos Pontello Du Vin" },
+      { title: "Pedidos do Site | Loja Pontello Du Vin" },
       {
         name: "description",
         content:
-          "Painel Pontello Du Vin para consultar pedidos recentes, dados dos clientes e detalhes de pagamento da loja.",
+          "Pedidos do Site para consultar pedidos recentes, dados dos clientes e detalhes de pagamento da loja Pontello Du Vin.",
       },
-      { property: "og:title", content: "Pedidos DuVin | Painel de pedidos Pontello Du Vin" },
+      { property: "og:title", content: "Pedidos do Site | Loja Pontello Du Vin" },
       {
         property: "og:description",
         content:
@@ -33,7 +33,7 @@ function Index() {
       <div className="absolute inset-0 bg-foreground/25" aria-hidden="true" />
       <div className="relative z-10 max-w-md text-center">
         <h1 className="font-serif text-4xl font-semibold tracking-tight text-background">
-          Pedidos DuVin
+          Pedidos do Site
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-background/75">
           Acesse a área administrativa para consultar pedidos recentes e detalhes dos clientes da sua
