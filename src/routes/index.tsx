@@ -37,7 +37,7 @@ function Index() {
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-background/75">
           Acesse a área administrativa para consultar pedidos recentes e detalhes dos clientes da sua
-          loja Wix.
+          loja
         </p>
         <Link
           to="/admin"
