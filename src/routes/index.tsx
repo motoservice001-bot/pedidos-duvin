@@ -33,7 +33,7 @@ function Index() {
       <div className="absolute inset-0 bg-foreground/25" aria-hidden="true" />
       <div className="relative z-10 max-w-md text-center">
         <h1 className="font-serif text-4xl font-semibold tracking-tight text-background">
-          Pedidos do Site
+          Pontello Duvin
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-background/75">
           Acesse a área administrativa para consultar pedidos recentes e detalhes dos clientes da sua
