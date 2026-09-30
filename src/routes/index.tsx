@@ -28,7 +28,7 @@ function Index() {
   return (
     <div
       className="relative flex min-h-screen items-center justify-center bg-fixed bg-cover bg-center px-6"
-      style={{ backgroundImage: `url(${heroAdega})` }}
+      style={{ backgroundImage: `url(${heroSite})` }}
     >
       <div className="absolute inset-0 bg-foreground/40" aria-hidden="true" />
       <div className="relative z-10 max-w-md text-center">
