@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import heroAdega from "@/assets/hero-adega.jpg";
+import heroSite from "@/assets/hero-site.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
