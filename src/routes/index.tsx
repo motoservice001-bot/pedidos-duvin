@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import heroAdega from "@/assets/hero-adega.jpg";
+import heroSite from "@/assets/hero-site.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,9 +28,9 @@ function Index() {
   return (
     <div
       className="relative flex min-h-screen items-center justify-center bg-fixed bg-cover bg-center px-6"
-      style={{ backgroundImage: `url(${heroAdega})` }}
+      style={{ backgroundImage: `url(${heroSite})` }}
     >
-      <div className="absolute inset-0 bg-foreground/40" aria-hidden="true" />
+      <div className="absolute inset-0 bg-foreground/25" aria-hidden="true" />
       <div className="relative z-10 max-w-md text-center">
         <h1 className="font-serif text-4xl font-semibold tracking-tight text-background">
           Pedidos DuVin
