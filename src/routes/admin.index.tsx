@@ -50,11 +50,10 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
-      { title: "Admin — Pedidos Wix" },
-      { name: "description", content: "Painel administrativo para pedidos recentes e clientes da loja Wix." },
-      { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Admin — Pedidos Wix" },
-      { property: "og:description", content: "Painel administrativo para pedidos recentes e clientes." },
+      { title: "Painel de Pedidos | Pontello Duvin" },
+      { name: "description", content: "Consulte pedidos recentes e detalhes de clientes da loja Pontello Duvin." },
+      { property: "og:title", content: "Painel de Pedidos | Pontello Duvin" },
+      { property: "og:description", content: "Consulte pedidos recentes e detalhes de clientes da loja Pontello Duvin." },
     ],
   }),
   validateSearch: (s) => searchSchema.parse(s),

@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminResumoRouteImport } from './routes/admin.resumo'
+import { Route as AdminVendasRouteImport } from './routes/admin.vendas'
 import { Route as AdminPedidoOrderIdRouteImport } from './routes/admin.pedido.$orderId'
 import { Route as AdminPedidoOrderIdEtiquetaRouteImport } from './routes/admin.pedido.$orderId.etiqueta'
 import { Route as AdminPedidoOrderIdRelatorioRouteImport } from './routes/admin.pedido.$orderId.relatorio'
@@ -38,9 +40,19 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMarketingRoute = AdminMarketingRouteImport.update({
+  id: '/marketing',
+  path: '/marketing',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminResumoRoute = AdminResumoRouteImport.update({
   id: '/resumo',
   path: '/resumo',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVendasRoute = AdminVendasRouteImport.update({
+  id: '/vendas',
+  path: '/vendas',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPedidoOrderIdRoute = AdminPedidoOrderIdRouteImport.update({
@@ -65,7 +77,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
+  '/admin/vendas': typeof AdminVendasRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
@@ -74,7 +88,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/pedidos': typeof PedidosRoute
+  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
+  '/admin/vendas': typeof AdminVendasRoute
   '/admin': typeof AdminIndexRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
@@ -85,7 +101,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
+  '/admin/vendas': typeof AdminVendasRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
@@ -97,7 +115,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/marketing'
     | '/admin/resumo'
+    | '/admin/vendas'
     | '/admin/'
     | '/admin/pedido/$orderId'
     | '/admin/pedido/$orderId/etiqueta'
@@ -106,7 +126,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/pedidos'
+    | '/admin/marketing'
     | '/admin/resumo'
+    | '/admin/vendas'
     | '/admin'
     | '/admin/pedido/$orderId'
     | '/admin/pedido/$orderId/etiqueta'
@@ -116,7 +138,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/marketing'
     | '/admin/resumo'
+    | '/admin/vendas'
     | '/admin/'
     | '/admin/pedido/$orderId'
     | '/admin/pedido/$orderId/etiqueta'
@@ -159,11 +183,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/marketing': {
+      id: '/admin/marketing'
+      path: '/marketing'
+      fullPath: '/admin/marketing'
+      preLoaderRoute: typeof AdminMarketingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/resumo': {
       id: '/admin/resumo'
       path: '/resumo'
       fullPath: '/admin/resumo'
       preLoaderRoute: typeof AdminResumoRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/vendas': {
+      id: '/admin/vendas'
+      path: '/vendas'
+      fullPath: '/admin/vendas'
+      preLoaderRoute: typeof AdminVendasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/pedido/$orderId': {
@@ -204,13 +242,17 @@ const AdminPedidoOrderIdRouteWithChildren =
   AdminPedidoOrderIdRoute._addFileChildren(AdminPedidoOrderIdRouteChildren)
 
 interface AdminRouteChildren {
+  AdminMarketingRoute: typeof AdminMarketingRoute
   AdminResumoRoute: typeof AdminResumoRoute
+  AdminVendasRoute: typeof AdminVendasRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminPedidoOrderIdRoute: typeof AdminPedidoOrderIdRouteWithChildren
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminMarketingRoute: AdminMarketingRoute,
   AdminResumoRoute: AdminResumoRoute,
+  AdminVendasRoute: AdminVendasRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminPedidoOrderIdRoute: AdminPedidoOrderIdRouteWithChildren,
 }
