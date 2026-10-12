@@ -637,3 +637,218 @@ export const getOrderPayments = createServerFn({ method: "GET" })
     }
   });
 
+
+// ---------------------------------------------------------------------------
+// Vendas & Marketing
+// ---------------------------------------------------------------------------
+
+export const PRODUCTION_SITE_ID = "01c4e7df-9055-44cb-9ab7-668e1a5e0769";
+
+async function searchRawOrders(siteId: string, from?: string, to?: string) {
+  const conditions: Record<string, any>[] = [];
+  if (from) conditions.push({ createdDate: { $gte: from } });
+  if (to) conditions.push({ createdDate: { $lte: to } });
+  const filter =
+    conditions.length === 0 ? undefined : conditions.length === 1 ? conditions[0] : { $and: conditions };
+  const all: any[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < 20; page++) {
+    const body = cursor
+      ? { search: { cursorPaging: { limit: 100, cursor } } }
+      : {
+          search: {
+            ...(filter ? { filter } : {}),
+            cursorPaging: { limit: 100 },
+            sort: [{ fieldName: "createdDate", order: "DESC" }],
+          },
+        };
+    const res = await wixFetch("/ecom/v1/orders/search", {
+      method: "POST",
+      siteId,
+      body: JSON.stringify(body),
+    });
+    const batch = res.orders ?? [];
+    all.push(...batch);
+    cursor = res.metadata?.cursors?.next ?? res.pagingMetadata?.cursors?.next;
+    if (!cursor || batch.length === 0) break;
+  }
+  return all;
+}
+
+const rangeSchema = z.object({ from: z.string().optional(), to: z.string().optional() });
+
+export interface SalesReport {
+  ordersCount: number;
+  paidCount: number;
+  canceledCount: number;
+  revenue: number;
+  paidRevenue: number;
+  discounts: number;
+  shipping: number;
+  avgTicket: number;
+  itemsSold: number;
+  currency: string;
+  byDay: { date: string; revenue: number; orders: number }[];
+  topProducts: { name: string; quantity: number; revenue: number }[];
+  topCustomers: { name: string; email: string; orders: number; revenue: number }[];
+  byPaymentStatus: { status: string; count: number }[];
+}
+
+export const getSalesReport = createServerFn({ method: "GET" })
+  .inputValidator((d) => rangeSchema.parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const orders = await searchRawOrders(PRODUCTION_SITE_ID, data.from, data.to);
+      const r: SalesReport = {
+        ordersCount: 0, paidCount: 0, canceledCount: 0, revenue: 0, paidRevenue: 0,
+        discounts: 0, shipping: 0, avgTicket: 0, itemsSold: 0, currency: "BRL",
+        byDay: [], topProducts: [], topCustomers: [], byPaymentStatus: [],
+      };
+      const days = new Map<string, { revenue: number; orders: number }>();
+      const products = new Map<string, { quantity: number; revenue: number }>();
+      const customers = new Map<string, { name: string; email: string; orders: number; revenue: number }>();
+      const statuses = new Map<string, number>();
+      for (const o of orders) {
+        r.ordersCount++;
+        if (o.currency) r.currency = o.currency;
+        const status = o.paymentStatus ?? "UNKNOWN";
+        statuses.set(status, (statuses.get(status) ?? 0) + 1);
+        if (o.status === "CANCELED") { r.canceledCount++; continue; }
+        const total = Number(o.priceSummary?.total?.amount ?? 0) || 0;
+        r.revenue += total;
+        if (status === "PAID") { r.paidCount++; r.paidRevenue += total; }
+        r.discounts += Number(o.priceSummary?.discount?.amount ?? 0) || 0;
+        r.shipping += Number(o.priceSummary?.shipping?.amount ?? 0) || 0;
+        const day = (o.createdDate ?? "").slice(0, 10);
+        const d = days.get(day) ?? { revenue: 0, orders: 0 };
+        d.revenue += total; d.orders++; days.set(day, d);
+        for (const li of o.lineItems ?? []) {
+          const name = li.productName?.translated ?? li.productName?.original ?? "Produto";
+          const qty = Number(li.quantity ?? 0) || 0;
+          const p = products.get(name) ?? { quantity: 0, revenue: 0 };
+          p.quantity += qty;
+          p.revenue += Number(li.totalPriceAfterTax?.amount ?? li.price?.amount ?? 0) * (li.totalPriceAfterTax ? 1 : qty);
+          products.set(name, p);
+          r.itemsSold += qty;
+        }
+        const c = o.billingInfo?.contactDetails ?? {};
+        const email = o.buyerInfo?.email ?? "—";
+        const cu = customers.get(email) ?? {
+          name: `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || "—", email, orders: 0, revenue: 0,
+        };
+        cu.orders++; cu.revenue += total; customers.set(email, cu);
+      }
+      const valid = r.ordersCount - r.canceledCount;
+      r.avgTicket = valid > 0 ? r.revenue / valid : 0;
+      r.byDay = [...days.entries()].map(([date, v]) => ({ date, ...v })).sort((a, b) => a.date.localeCompare(b.date));
+      r.topProducts = [...products.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+      r.topCustomers = [...customers.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+      r.byPaymentStatus = [...statuses.entries()].map(([status, count]) => ({ status, count }));
+      return { report: r, error: null };
+    } catch (error) {
+      return { report: null, error: toWixClientError(error) };
+    }
+  });
+
+export interface MarketingCoupon {
+  id: string;
+  name: string;
+  code: string;
+  active: boolean;
+  expired: boolean;
+  discount: string;
+  startTime?: string;
+  expirationTime?: string;
+  usageLimit?: number;
+  timesUsed: number;
+  revenue: number;
+  discountGiven: number;
+}
+
+export interface MarketingData {
+  coupons: MarketingCoupon[];
+  couponsError: WixClientError | null;
+  ordersWithDiscount: number;
+  ordersCount: number;
+  totalDiscount: number;
+  revenueWithDiscount: number;
+  newCustomers: number;
+  returningCustomers: number;
+  channels: { channel: string; count: number }[];
+}
+
+export const getMarketingData = createServerFn({ method: "GET" })
+  .inputValidator((d) => rangeSchema.parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const orders = await searchRawOrders(PRODUCTION_SITE_ID, data.from, data.to);
+      let coupons: MarketingCoupon[] = [];
+      let couponsError: WixClientError | null = null;
+      try {
+        const res = await wixFetch("/stores/v2/coupons/query", {
+          method: "POST",
+          siteId: PRODUCTION_SITE_ID,
+          body: JSON.stringify({ query: { paging: { limit: 100 } } }),
+        });
+        coupons = (res.coupons ?? []).map((c: any) => {
+          const s = c.specification ?? {};
+          const discount = s.percentOffRate != null ? `${s.percentOffRate}%`
+            : s.moneyOffAmount != null ? `R$ ${Number(s.moneyOffAmount).toFixed(2)}`
+            : s.fixedPriceAmount != null ? `Preço fixo R$ ${s.fixedPriceAmount}`
+            : s.freeShipping ? "Frete grátis"
+            : s.buyXGetY ? `Leve ${s.buyXGetY.x} pague ${s.buyXGetY.x - s.buyXGetY.y}` : "—";
+          return {
+            id: c.id, name: s.name ?? c.name ?? "—", code: s.code ?? "—",
+            active: s.active ?? true, expired: !!c.expired, discount,
+            startTime: s.startTime, expirationTime: s.expirationTime,
+            usageLimit: s.usageLimit, timesUsed: Number(c.numberOfUsages ?? 0),
+            revenue: 0, discountGiven: 0,
+          };
+        });
+      } catch (e) {
+        couponsError = toWixClientError(e);
+      }
+      const byCode = new Map(coupons.map((c) => [c.code.toLowerCase(), c]));
+      const emails = new Map<string, number>();
+      const channels = new Map<string, number>();
+      let ordersWithDiscount = 0, totalDiscount = 0, revenueWithDiscount = 0;
+      for (const o of orders) {
+        if (o.status === "CANCELED") continue;
+        const total = Number(o.priceSummary?.total?.amount ?? 0) || 0;
+        const disc = Number(o.priceSummary?.discount?.amount ?? 0) || 0;
+        if (disc > 0 || (o.appliedDiscounts ?? []).length) {
+          ordersWithDiscount++; totalDiscount += disc; revenueWithDiscount += total;
+        }
+        for (const d of o.appliedDiscounts ?? []) {
+          const code = d.coupon?.code?.toLowerCase();
+          if (!code) continue;
+          let c = byCode.get(code);
+          if (!c) {
+            c = { id: code, name: d.coupon?.name ?? code, code: d.coupon.code, active: false, expired: false,
+              discount: "—", timesUsed: 0, revenue: 0, discountGiven: 0 };
+            byCode.set(code, c); coupons.push(c);
+          }
+          c.revenue += total;
+          c.discountGiven += Number(d.coupon?.amount?.amount ?? 0) || 0;
+        }
+        const email = o.buyerInfo?.email;
+        if (email) emails.set(email, (emails.get(email) ?? 0) + 1);
+        const ch = o.channelInfo?.type ?? "WEB";
+        channels.set(ch, (channels.get(ch) ?? 0) + 1);
+      }
+      const result: MarketingData = {
+        coupons: coupons.sort((a, b) => b.revenue - a.revenue || b.timesUsed - a.timesUsed),
+        couponsError,
+        ordersWithDiscount,
+        ordersCount: orders.length,
+        totalDiscount,
+        revenueWithDiscount,
+        newCustomers: [...emails.values()].filter((n) => n === 1).length,
+        returningCustomers: [...emails.values()].filter((n) => n > 1).length,
+        channels: [...channels.entries()].map(([channel, count]) => ({ channel, count })),
+      };
+      return { data: result, error: null };
+    } catch (error) {
+      return { data: null, error: toWixClientError(error) };
+    }
+  });
