@@ -852,3 +852,135 @@ export const getMarketingData = createServerFn({ method: "GET" })
       return { data: null, error: toWixClientError(error) };
     }
   });
+
+// ---------------------------------------------------------------------------
+// Clientes e Leads / Inbox
+// ---------------------------------------------------------------------------
+
+export interface WixContactRow {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  labels: string[];
+  createdDate?: string;
+  lastActivity?: string;
+  isCustomer: boolean;
+}
+
+export const listContacts = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ search: z.string().optional() }).parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const all: any[] = [];
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const res = await wixFetch("/contacts/v4/contacts/query", {
+          method: "POST",
+          siteId: PRODUCTION_SITE_ID,
+          body: JSON.stringify({
+            ...(data.search ? { search: data.search } : {}),
+            query: { paging: { limit: 100, offset }, sort: [{ fieldName: "createdDate", order: "DESC" }] },
+          }),
+        });
+        const batch = res.contacts ?? [];
+        all.push(...batch);
+        if (batch.length < 100) break;
+      }
+      const contacts: WixContactRow[] = all.map((c) => {
+        const info = c.info ?? {};
+        const labels: string[] = info.labelKeys?.items ?? [];
+        return {
+          id: c.id,
+          name: `${info.name?.first ?? ""} ${info.name?.last ?? ""}`.trim() || "—",
+          email: c.primaryInfo?.email ?? info.emails?.items?.[0]?.email ?? "—",
+          phone: c.primaryInfo?.phone ?? info.phones?.items?.[0]?.phone ?? "—",
+          labels,
+          createdDate: c.createdDate,
+          lastActivity: c.lastActivity?.activityDate,
+          isCustomer: labels.some((l) => /customer|cliente/i.test(l)) || c.source?.sourceType === "WIX_STORES",
+        };
+      });
+      return { contacts, error: null };
+    } catch (error) {
+      return { contacts: [] as WixContactRow[], error: toWixClientError(error) };
+    }
+  });
+
+export interface WixConversation {
+  id: string;
+  participant: string;
+  lastMessage: string;
+  lastDate?: string;
+  unread: boolean;
+}
+
+export const listConversations = createServerFn({ method: "GET" }).handler(async () => {
+  try {
+    const res = await wixFetch("/inbox/v2/conversations?paging.limit=50", { siteId: PRODUCTION_SITE_ID });
+    const conversations: WixConversation[] = (res.conversations ?? []).map((c: any) => ({
+      id: c.id,
+      participant: c.participantId?.contactId ?? c.participantId?.anonymousVisitorId ?? c.displayData?.name ?? "Visitante",
+      lastMessage: c.lastMessage?.content?.previewText ?? c.lastMessage?.content?.basic?.items?.[0]?.text ?? "",
+      lastDate: c.lastMessage?.createdDate ?? c.updatedDate ?? c.createdDate,
+      unread: !!c.businessVisibleUnread || (c.unreadCount ?? 0) > 0,
+    }));
+    return { conversations, error: null };
+  } catch (error) {
+    return { conversations: [] as WixConversation[], error: toWixClientError(error) };
+  }
+});
+
+export interface WixMessage {
+  id: string;
+  fromBusiness: boolean;
+  text: string;
+  date?: string;
+}
+
+export const listMessages = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ conversationId: z.string().min(1) }).parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const res = await wixFetch(
+        `/inbox/v2/messages?conversationId=${encodeURIComponent(data.conversationId)}&paging.limit=100`,
+        { siteId: PRODUCTION_SITE_ID },
+      );
+      const messages: WixMessage[] = (res.messages ?? []).map((m: any) => ({
+        id: m.id,
+        fromBusiness: m.direction === "BUSINESS_TO_PARTICIPANT",
+        text:
+          m.content?.previewText ??
+          (m.content?.basic?.items ?? []).map((i: any) => i.text).filter(Boolean).join("\n") ??
+          "",
+        date: m.createdDate,
+      }));
+      messages.sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+      return { messages, error: null };
+    } catch (error) {
+      return { messages: [] as WixMessage[], error: toWixClientError(error) };
+    }
+  });
+
+export const sendMessage = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ conversationId: z.string().min(1), text: z.string().min(1).max(2000) }).parse(d))
+  .handler(async ({ data }) => {
+    try {
+      await wixFetch("/inbox/v2/messages", {
+        method: "POST",
+        siteId: PRODUCTION_SITE_ID,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          conversationId: data.conversationId,
+          message: {
+            direction: "BUSINESS_TO_PARTICIPANT",
+            visibility: "BUSINESS_AND_PARTICIPANT",
+            content: { previewText: data.text, basic: { items: [{ text: data.text }] } },
+          },
+          sendAs: "BUSINESS",
+        }),
+      });
+      return { ok: true, error: null };
+    } catch (error) {
+      return { ok: false, error: toWixClientError(error) };
+    }
+  });

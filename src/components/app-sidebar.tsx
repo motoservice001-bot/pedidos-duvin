@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ExternalLink, LayoutDashboard, Megaphone, TrendingUp, Wine } from "lucide-react";
+import { ExternalLink, Inbox, LayoutDashboard, Megaphone, TrendingUp, Users, Wine } from "lucide-react";
 
 import {
   Sidebar,
@@ -18,9 +18,11 @@ const navItems = [
   { title: "Painel de Pedidos", url: "/admin", icon: LayoutDashboard },
   { title: "Marketing", url: "/admin/marketing", icon: Megaphone },
   { title: "Vendas", url: "/admin/vendas", icon: TrendingUp },
+  { title: "Clientes e Leads", url: "/admin/clientes", icon: Users },
+  { title: "Inbox", url: "/admin/inbox", icon: Inbox },
 ] as const;
 
-const sectionRoots = ["/admin/marketing", "/admin/vendas"];
+const sectionRoots = ["/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/inbox"];
 
 function isActive(currentPath: string, url: string) {
   if (url === "/admin") {
