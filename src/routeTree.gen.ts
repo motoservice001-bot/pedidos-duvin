@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
+import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminResumoRouteImport } from './routes/admin.resumo'
 import { Route as AdminVendasRouteImport } from './routes/admin.vendas'
@@ -38,6 +40,16 @@ const PedidosRoute = PedidosRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminClientesRoute = AdminClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInboxRoute = AdminInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMarketingRoute = AdminMarketingRouteImport.update({
@@ -77,6 +89,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/clientes': typeof AdminClientesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
   '/admin/vendas': typeof AdminVendasRoute
@@ -88,6 +102,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/pedidos': typeof PedidosRoute
+  '/admin/clientes': typeof AdminClientesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
   '/admin/vendas': typeof AdminVendasRoute
@@ -101,6 +117,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/clientes': typeof AdminClientesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
   '/admin/vendas': typeof AdminVendasRoute
@@ -115,6 +133,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/clientes'
+    | '/admin/inbox'
     | '/admin/marketing'
     | '/admin/resumo'
     | '/admin/vendas'
@@ -126,6 +146,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/pedidos'
+    | '/admin/clientes'
+    | '/admin/inbox'
     | '/admin/marketing'
     | '/admin/resumo'
     | '/admin/vendas'
@@ -138,6 +160,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/clientes'
+    | '/admin/inbox'
     | '/admin/marketing'
     | '/admin/resumo'
     | '/admin/vendas'
@@ -181,6 +205,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/clientes': {
+      id: '/admin/clientes'
+      path: '/clientes'
+      fullPath: '/admin/clientes'
+      preLoaderRoute: typeof AdminClientesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox': {
+      id: '/admin/inbox'
+      path: '/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AdminInboxRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/marketing': {
@@ -242,6 +280,8 @@ const AdminPedidoOrderIdRouteWithChildren =
   AdminPedidoOrderIdRoute._addFileChildren(AdminPedidoOrderIdRouteChildren)
 
 interface AdminRouteChildren {
+  AdminClientesRoute: typeof AdminClientesRoute
+  AdminInboxRoute: typeof AdminInboxRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminResumoRoute: typeof AdminResumoRoute
   AdminVendasRoute: typeof AdminVendasRoute
@@ -250,6 +290,8 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminClientesRoute: AdminClientesRoute,
+  AdminInboxRoute: AdminInboxRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminResumoRoute: AdminResumoRoute,
   AdminVendasRoute: AdminVendasRoute,
