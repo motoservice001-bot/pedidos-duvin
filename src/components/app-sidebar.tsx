@@ -1,6 +1,16 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ExternalLink, Inbox, LayoutDashboard, Megaphone, TrendingUp, Users, Wine } from "lucide-react";
+import {
+  ChevronRight,
+  ExternalLink,
+  Inbox,
+  LayoutDashboard,
+  Megaphone,
+  TrendingUp,
+  Users,
+  Wine,
+} from "lucide-react";
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
@@ -12,15 +22,49 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 
-const navItems = [
-  { title: "Painel de Pedidos", url: "/admin", icon: LayoutDashboard },
-  { title: "Marketing", url: "/admin/marketing", icon: Megaphone },
-  { title: "Vendas", url: "/admin/vendas", icon: TrendingUp },
+type SubItem = { title: string; url: string; hash?: string };
+type NavItem = { title: string; url: string; icon: typeof LayoutDashboard; subItems?: SubItem[] };
+
+const navItems: NavItem[] = [
+  {
+    title: "Painel de Pedidos",
+    url: "/admin",
+    icon: LayoutDashboard,
+    subItems: [
+      { title: "Pedidos", url: "/admin" },
+      { title: "Resumo de pedidos", url: "/admin/resumo" },
+    ],
+  },
+  {
+    title: "Marketing",
+    url: "/admin/marketing",
+    icon: Megaphone,
+    subItems: [
+      { title: "Visão geral", url: "/admin/marketing" },
+      { title: "Cupons", url: "/admin/marketing", hash: "cupons" },
+      { title: "Canais de venda", url: "/admin/marketing", hash: "canais" },
+    ],
+  },
+  {
+    title: "Vendas",
+    url: "/admin/vendas",
+    icon: TrendingUp,
+    subItems: [
+      { title: "Visão geral", url: "/admin/vendas" },
+      { title: "Faturamento por dia", url: "/admin/vendas", hash: "faturamento" },
+      { title: "Produtos mais vendidos", url: "/admin/vendas", hash: "produtos" },
+      { title: "Melhores clientes", url: "/admin/vendas", hash: "clientes" },
+      { title: "Situação do pagamento", url: "/admin/vendas", hash: "pagamentos" },
+    ],
+  },
   { title: "Clientes e Leads", url: "/admin/clientes", icon: Users },
   { title: "Inbox", url: "/admin/inbox", icon: Inbox },
-] as const;
+];
 
 const sectionRoots = ["/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/inbox"];
 
@@ -58,21 +102,61 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navegação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
+              {navItems.map((item) => {
+                const active = isActive(currentPath, item.url);
+                if (!item.subItems) {
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={item.title}
+                        className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold"
+                      >
+                        <Link to={item.url}>
+                          <item.icon />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                }
+                return (
+                  <Collapsible
+                    key={item.url}
                     asChild
-                    isActive={isActive(currentPath, item.url)}
-                    tooltip={item.title}
-                    className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold"
+                    defaultOpen={active}
+                    className="group/collapsible"
                   >
-                    <Link to={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton
+                          isActive={active}
+                          tooltip={item.title}
+                          className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold"
+                        >
+                          <item.icon />
+                          <span>{item.title}</span>
+                          <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {item.subItems.map((sub) => (
+                            <SidebarMenuSubItem key={`${sub.url}#${sub.hash ?? ""}`}>
+                              <SidebarMenuSubButton asChild>
+                                <Link to={sub.url} hash={sub.hash}>
+                                  <span>{sub.title}</span>
+                                </Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
