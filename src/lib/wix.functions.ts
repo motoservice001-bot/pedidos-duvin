@@ -926,7 +926,18 @@ export const listConversations = createServerFn({ method: "GET" }).handler(async
     }));
     return { conversations, error: null };
   } catch (error) {
-    return { conversations: [] as WixConversation[], error: toWixClientError(error) };
+    const e = toWixClientError(error);
+    if (/\(404\)/.test(`${e.message} ${e.detail ?? ""}`)) {
+      return {
+        conversations: [] as WixConversation[],
+        error: {
+          ...e,
+          message: "O Inbox do Wix não está disponível para este site",
+          detail: "Ative o Chat/Inbox no painel do Wix (Apps > Wix Chat) para que as conversas apareçam aqui.",
+        },
+      };
+    }
+    return { conversations: [] as WixConversation[], error: e };
   }
 });
 
