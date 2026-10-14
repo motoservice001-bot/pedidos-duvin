@@ -72,7 +72,7 @@ function VendasPage() {
               <Kpi label="Frete" value={formatBRL(r.shipping)} />
             </div>
 
-            <Card>
+            <Card id="faturamento" className="scroll-mt-6">
               <CardHeader><CardTitle>Faturamento por dia</CardTitle></CardHeader>
               <CardContent>
                 {r.byDay.length === 0 ? (
@@ -93,7 +93,7 @@ function VendasPage() {
             </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <Card>
+              <Card id="produtos" className="scroll-mt-6">
                 <CardHeader><CardTitle>Produtos mais vendidos</CardTitle></CardHeader>
                 <CardContent>
                   <table className="w-full text-sm">
@@ -106,7 +106,7 @@ function VendasPage() {
                   </table>
                 </CardContent>
               </Card>
-              <Card>
+              <Card id="clientes" className="scroll-mt-6">
                 <CardHeader><CardTitle>Melhores clientes</CardTitle></CardHeader>
                 <CardContent>
                   <table className="w-full text-sm">
@@ -121,7 +121,7 @@ function VendasPage() {
               </Card>
             </div>
 
-            <Card>
+            <Card id="pagamentos" className="scroll-mt-6">
               <CardHeader><CardTitle>Situação do pagamento</CardTitle></CardHeader>
               <CardContent className="flex flex-wrap gap-3 text-sm">
                 {r.byPaymentStatus.map((s) => (

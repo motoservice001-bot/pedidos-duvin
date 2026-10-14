@@ -70,7 +70,7 @@ function MarketingPage() {
               />
             </div>
 
-            <Card>
+            <Card id="cupons" className="scroll-mt-6">
               <CardHeader><CardTitle>Cupons</CardTitle></CardHeader>
               <CardContent>
                 {m.couponsError && (
@@ -105,7 +105,7 @@ function MarketingPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card id="canais" className="scroll-mt-6">
               <CardHeader><CardTitle>Canais de venda</CardTitle></CardHeader>
               <CardContent className="flex flex-wrap gap-3 text-sm">
                 {m.channels.map((c) => (
