@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { z } from "zod";
 
-import { listOrdersRange, type WixOrderSummary } from "@/lib/wix.functions";
+import { listOrdersRange, PRODUCTION_SITE_ID, type WixOrderSummary } from "@/lib/wix.functions";
 
 const search = z.object({
-  site: z.string().min(1),
+  site: z.string().min(1).optional(),
   from: z.string().optional(),
   to: z.string().optional(),
   print: z.string().optional(),
@@ -60,7 +60,8 @@ function ymd(d: Date) {
 }
 
 function SummaryPage() {
-  const { site, from, to, print } = Route.useSearch();
+  const { site: siteParam, from, to, print } = Route.useSearch();
+  const site = siteParam ?? PRODUCTION_SITE_ID;
   const navigate = useNavigate({ from: Route.fullPath });
   const listFn = useServerFn(listOrdersRange);
 
