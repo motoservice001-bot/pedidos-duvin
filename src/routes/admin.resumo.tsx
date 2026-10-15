@@ -60,7 +60,8 @@ function ymd(d: Date) {
 }
 
 function SummaryPage() {
-  const { site, from, to, print } = Route.useSearch();
+  const { site: siteParam, from, to, print } = Route.useSearch();
+  const site = siteParam ?? PRODUCTION_SITE_ID;
   const navigate = useNavigate({ from: Route.fullPath });
   const listFn = useServerFn(listOrdersRange);
 
