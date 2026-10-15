@@ -63,7 +63,7 @@ const navItems: NavItem[] = [
     ],
   },
   { title: "Clientes e Leads", url: "/admin/clientes", icon: Users },
-  { title: "Inbox", url: "/admin/inbox", icon: Inbox },
+  { title: "Inbox - Msg de clientes", url: "/admin/inbox", icon: Inbox },
 ];
 
 const sectionRoots = ["/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/inbox"];
