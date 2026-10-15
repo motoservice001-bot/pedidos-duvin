@@ -56,7 +56,7 @@ function InboxPage() {
   });
 
   const names = new Map((contacts.data?.contacts ?? []).map((x) => [x.id, x.name !== "—" ? x.name : x.email]));
-  const nameOf = (p: string) => names.get(p) ?? (p.length > 20 ? "Visitante" : p);
+  const nameOf = (p: string) => names.get(p) ?? p;
   const list = convs.data?.conversations ?? [];
 
   return (
