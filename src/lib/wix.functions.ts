@@ -916,30 +916,68 @@ export interface WixConversation {
 
 export const listConversations = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    const res = await wixFetch("/inbox/v2/conversations?paging.limit=50", { siteId: PRODUCTION_SITE_ID });
-    const conversations: WixConversation[] = (res.conversations ?? []).map((c: any) => ({
-      id: c.id,
-      participant: c.participantId?.contactId ?? c.participantId?.anonymousVisitorId ?? c.displayData?.name ?? "Visitante",
-      lastMessage: c.lastMessage?.content?.previewText ?? c.lastMessage?.content?.basic?.items?.[0]?.text ?? "",
-      lastDate: c.lastMessage?.createdDate ?? c.updatedDate ?? c.createdDate,
-      unread: !!c.businessVisibleUnread || (c.unreadCount ?? 0) > 0,
-    }));
+    // Wix has no "list conversations" endpoint: resolve one conversation per recent contact.
+    const cres = await wixFetch("/contacts/v4/contacts/query", {
+      method: "POST",
+      siteId: PRODUCTION_SITE_ID,
+      body: JSON.stringify({
+        query: { paging: { limit: 60 }, sort: [{ fieldName: "lastActivity.activityDate", order: "DESC" }] },
+      }),
+    });
+    const contacts: any[] = cres.contacts ?? [];
+    const out: (WixConversation | null)[] = new Array(contacts.length).fill(null);
+    let next = 0;
+    const worker = async () => {
+      while (next < contacts.length) {
+        const i = next++;
+        const ct = contacts[i];
+        try {
+          const conv = await wixFetch("/inbox/v2/conversations", {
+            method: "POST",
+            siteId: PRODUCTION_SITE_ID,
+            body: JSON.stringify({ participantId: { contactId: ct.id } }),
+          });
+          const c = conv.conversation;
+          if (!c?.id) continue;
+          const m = await wixFetch(
+            `/inbox/v2/messages?conversationId=${encodeURIComponent(c.id)}&paging.limit=1&visibility=BUSINESS`,
+            { siteId: PRODUCTION_SITE_ID },
+          );
+          const last = m.messages?.[0];
+          if (!last) continue;
+          const name =
+            c.participantDisplayData?.name ||
+            `${ct.info?.name?.first ?? ""} ${ct.info?.name?.last ?? ""}`.trim() ||
+            ct.primaryInfo?.email ||
+            "Visitante";
+          out[i] = {
+            id: c.id,
+            participant: name,
+            lastMessage: messageText(last),
+            lastDate: last.createdDate,
+            unread: false,
+          };
+        } catch {
+          /* skip contact */
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    const conversations = out
+      .filter((x): x is WixConversation => !!x)
+      .sort((x, y) => (y.lastDate ?? "").localeCompare(x.lastDate ?? ""));
     return { conversations, error: null };
   } catch (error) {
-    const e = toWixClientError(error);
-    if (/\(404\)/.test(`${e.message} ${e.detail ?? ""}`)) {
-      return {
-        conversations: [] as WixConversation[],
-        error: {
-          ...e,
-          message: "O Inbox do Wix não está disponível para este site",
-          detail: "Ative o Chat/Inbox no painel do Wix (Apps > Wix Chat) para que as conversas apareçam aqui.",
-        },
-      };
-    }
-    return { conversations: [] as WixConversation[], error: e };
+    return { conversations: [] as WixConversation[], error: toWixClientError(error) };
   }
 });
+
+function messageText(m: any): string {
+  const c = m?.content ?? {};
+  const basic = (c.basic?.items ?? []).map((i: any) => i.text).filter(Boolean).join("\n");
+  const tpl = c.template ? [c.template.title, ...(c.template.textLines ?? [])].filter(Boolean).join(" — ") : "";
+  return basic || c.minimal?.text || tpl || c.previewText || "";
+}
 
 export interface WixMessage {
   id: string;
@@ -953,16 +991,13 @@ export const listMessages = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     try {
       const res = await wixFetch(
-        `/inbox/v2/messages?conversationId=${encodeURIComponent(data.conversationId)}&paging.limit=100`,
+        `/inbox/v2/messages?conversationId=${encodeURIComponent(data.conversationId)}&paging.limit=100&visibility=BUSINESS`,
         { siteId: PRODUCTION_SITE_ID },
       );
       const messages: WixMessage[] = (res.messages ?? []).map((m: any) => ({
         id: m.id,
         fromBusiness: m.direction === "BUSINESS_TO_PARTICIPANT",
-        text:
-          m.content?.previewText ??
-          (m.content?.basic?.items ?? []).map((i: any) => i.text).filter(Boolean).join("\n") ??
-          "",
+        text: messageText(m),
         date: m.createdDate,
       }));
       messages.sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
