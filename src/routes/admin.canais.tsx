@@ -200,7 +200,7 @@ function ChannelsPage() {
                   }`
                 : "todos os períodos"}
             </div>
-            <div>Gerado em {new Date().toLocaleString("pt-BR")}</div>
+            <div suppressHydrationWarning>Gerado em {new Date().toLocaleString("pt-BR")}</div>
 
             {q.isLoading && <p style={{ marginTop: "6mm" }}>Carregando…</p>}
             {q.data?.error && (
