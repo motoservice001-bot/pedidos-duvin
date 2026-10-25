@@ -184,6 +184,7 @@ export interface WixOrderSummary {
   buyerEmail: string;
   buyerName: string;
   buyerPhone: string;
+  channel: string;
   payment: WixPaymentInfo;
 }
 
@@ -304,6 +305,7 @@ function mapOrder(o: any): WixOrderSummary {
     buyerEmail: o.buyerInfo?.email ?? contact.email ?? "—",
     buyerName: `${first} ${last}`.trim() || "—",
     buyerPhone: contact.phone ?? o.buyerInfo?.phone ?? "—",
+    channel: o.channelInfo?.type ?? "WEB",
     payment: {
       status: o.paymentStatus ?? "UNKNOWN",
       channel: o.channelInfo?.type ?? "—",
