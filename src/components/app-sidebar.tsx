@@ -47,7 +47,7 @@ const navItems: NavItem[] = [
     subItems: [
       { title: "Visão geral", url: "/admin/marketing" },
       { title: "Cupons", url: "/admin/marketing", hash: "cupons" },
-      { title: "Canais de venda", url: "/admin/marketing", hash: "canais" },
+      { title: "Canais de venda", url: "/admin/canais" },
     ],
   },
   {
