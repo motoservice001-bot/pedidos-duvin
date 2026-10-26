@@ -146,7 +146,7 @@ function AnalisePage() {
                       {d?.todayOrders.map((o) => (
                         <tr key={o.id} className="border-t">
                           <td className="py-1.5">{new Date(o.time).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</td>
-                          <td><Link to="/admin/pedido/$orderId" params={{ orderId: o.id }} className="hover:underline">{o.number}</Link></td>
+                          <td><Link to="/admin/pedido/$orderId" params={{ orderId: o.id }} search={{ site: PRODUCTION_SITE_ID }} className="hover:underline">{o.number}</Link></td>
                           <td>{o.customer}</td>
                           <td>
                             {o.paymentMethod !== "—" && <span>{o.paymentMethod} · </span>}
@@ -162,8 +162,8 @@ function AnalisePage() {
             </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <WixOnlyNotice title="Visão geral do tráfego" />
-              <WixOnlyNotice title="Gravações de sessões" />
+              <WixOnlyNotice id="trafego" title="Visão geral do tráfego" />
+              <WixOnlyNotice id="gravacoes" title="Gravações de sessões" />
             </div>
 
             <Card id="comportamento" className="scroll-mt-6">
