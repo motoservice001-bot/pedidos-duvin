@@ -856,6 +856,134 @@ export const getMarketingData = createServerFn({ method: "GET" })
   });
 
 // ---------------------------------------------------------------------------
+// Análises
+// ---------------------------------------------------------------------------
+
+export interface AnalyticsStats {
+  ordersCount: number;
+  canceledCount: number;
+  paidCount: number;
+  revenue: number;
+  paidRevenue: number;
+  discounts: number;
+  shipping: number;
+  avgTicket: number;
+  itemsSold: number;
+  newCustomers: number;
+  returningCustomers: number;
+  ordersWithDiscount: number;
+  totalDiscount: number;
+  avgItemsPerOrder: number;
+  paymentMethods: { method: string; count: number; revenue: number }[];
+  channels: { channel: string; count: number; revenue: number }[];
+  byDay: { date: string; revenue: number; orders: number }[];
+}
+
+function summarizeAnalytics(orders: any[]): AnalyticsStats {
+  const s: AnalyticsStats = {
+    ordersCount: 0, canceledCount: 0, paidCount: 0, revenue: 0, paidRevenue: 0,
+    discounts: 0, shipping: 0, avgTicket: 0, itemsSold: 0,
+    newCustomers: 0, returningCustomers: 0, ordersWithDiscount: 0, totalDiscount: 0,
+    avgItemsPerOrder: 0, paymentMethods: [], channels: [], byDay: [],
+  };
+  const methods = new Map<string, { count: number; revenue: number }>();
+  const channels = new Map<string, { count: number; revenue: number }>();
+  const days = new Map<string, { revenue: number; orders: number }>();
+  const emails = new Map<string, number>();
+  for (const o of orders) {
+    s.ordersCount++;
+    if (o.status === "CANCELED") { s.canceledCount++; continue; }
+    const total = Number(o.priceSummary?.total?.amount ?? 0) || 0;
+    const disc = Number(o.priceSummary?.discount?.amount ?? 0) || 0;
+    s.revenue += total;
+    s.discounts += disc;
+    s.shipping += Number(o.priceSummary?.shipping?.amount ?? 0) || 0;
+    if (o.paymentStatus === "PAID") { s.paidCount++; s.paidRevenue += total; }
+    if (disc > 0 || (o.appliedDiscounts ?? []).length) { s.ordersWithDiscount++; s.totalDiscount += disc; }
+    const day = (o.createdDate ?? "").slice(0, 10);
+    const dv = days.get(day) ?? { revenue: 0, orders: 0 };
+    dv.revenue += total; dv.orders++; days.set(day, dv);
+    for (const li of o.lineItems ?? []) s.itemsSold += Number(li.quantity ?? 0) || 0;
+    const m = getPaymentMethod(o);
+    const mv = methods.get(m) ?? { count: 0, revenue: 0 };
+    mv.count++; mv.revenue += total; methods.set(m, mv);
+    const ch = o.channelInfo?.type ?? "WEB";
+    const cv = channels.get(ch) ?? { count: 0, revenue: 0 };
+    cv.count++; cv.revenue += total; channels.set(ch, cv);
+    const email = o.buyerInfo?.email;
+    if (email) emails.set(email, (emails.get(email) ?? 0) + 1);
+  }
+  const valid = s.ordersCount - s.canceledCount;
+  s.avgTicket = valid > 0 ? s.revenue / valid : 0;
+  s.avgItemsPerOrder = valid > 0 ? s.itemsSold / valid : 0;
+  s.paymentMethods = [...methods.entries()].map(([method, v]) => ({ method, ...v })).sort((a, b) => b.revenue - a.revenue);
+  s.channels = [...channels.entries()].map(([channel, v]) => ({ channel, ...v })).sort((a, b) => b.revenue - a.revenue);
+  s.byDay = [...days.entries()].map(([date, v]) => ({ date, ...v })).sort((a, b) => a.date.localeCompare(b.date));
+  s.newCustomers = [...emails.values()].filter((n) => n === 1).length;
+  s.returningCustomers = [...emails.values()].filter((n) => n > 1).length;
+  return s;
+}
+
+export interface AnalyticsTodayOrder {
+  id: string;
+  number: string;
+  time: string;
+  customer: string;
+  total: number;
+  paymentStatus: string;
+  paymentMethod: string;
+}
+
+export interface AnalyticsData {
+  current: AnalyticsStats;
+  previous: AnalyticsStats | null;
+  todayOrders: AnalyticsTodayOrder[];
+}
+
+export const getAnalyticsData = createServerFn({ method: "GET" })
+  .inputValidator((d) => rangeSchema.parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const current = summarizeAnalytics(await searchRawOrders(PRODUCTION_SITE_ID, data.from, data.to));
+      let previous: AnalyticsStats | null = null;
+      if (data.from) {
+        const fromMs = new Date(data.from).getTime();
+        const toMs = data.to ? new Date(data.to).getTime() : Date.now();
+        const span = Math.max(86_400_000, toMs - fromMs);
+        previous = summarizeAnalytics(
+          await searchRawOrders(
+            PRODUCTION_SITE_ID,
+            new Date(fromMs - span).toISOString(),
+            new Date(fromMs - 1).toISOString(),
+          ),
+        );
+      }
+      // Janela de "hoje" no fuso de São Paulo (UTC-3): 00:00 BRT = 03:00 UTC
+      const now = new Date();
+      const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) + 3 * 3_600_000;
+      const todaySummaries = (await searchRawOrders(
+        PRODUCTION_SITE_ID,
+        new Date(dayStart).toISOString(),
+        new Date(dayStart + 86_400_000 - 1).toISOString(),
+      )).slice(0, 30).map(mapOrder);
+      await enrichPaymentMethods(PRODUCTION_SITE_ID, todaySummaries);
+      const todayOrders: AnalyticsTodayOrder[] = todaySummaries.map((m) => ({
+        id: m.id,
+        number: m.number,
+        time: m.createdDate,
+        customer: m.buyerName,
+        total: m.totalAmount,
+        paymentStatus: m.paymentStatus,
+        paymentMethod: m.payment.paymentMethod ?? "—",
+      }));
+      const result: AnalyticsData = { current, previous, todayOrders };
+      return { data: result, error: null };
+    } catch (error) {
+      return { data: null, error: toWixClientError(error) };
+    }
+  });
+
+// ---------------------------------------------------------------------------
 // Clientes e Leads / Inbox
 // ---------------------------------------------------------------------------
 
