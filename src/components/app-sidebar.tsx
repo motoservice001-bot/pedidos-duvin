@@ -3,6 +3,7 @@ import {
   ChevronRight,
   ExternalLink,
   Inbox,
+  LineChart,
   LayoutDashboard,
   Megaphone,
   TrendingUp,
@@ -63,10 +64,25 @@ const navItems: NavItem[] = [
     ],
   },
   { title: "Clientes e Leads", url: "/admin/clientes", icon: Users },
+  {
+    title: "Análises",
+    url: "/admin/analise",
+    icon: LineChart,
+    subItems: [
+      { title: "Destaques", url: "/admin/analise", hash: "destaques" },
+      { title: "Análises em tempo real", url: "/admin/analise", hash: "tempo-real" },
+      { title: "Visão geral do tráfego", url: "/admin/analise", hash: "trafego" },
+      { title: "Comportamento", url: "/admin/analise", hash: "comportamento" },
+      { title: "Marketing", url: "/admin/analise", hash: "marketing" },
+      { title: "Gravações de sessões", url: "/admin/analise", hash: "gravacoes" },
+      { title: "Insights e comparações", url: "/admin/analise", hash: "insights" },
+      { title: "Todos os relatórios", url: "/admin/analise", hash: "relatorios" },
+    ],
+  },
   { title: "Inbox - Msg de clientes", url: "/admin/inbox", icon: Inbox },
 ];
 
-const sectionRoots = ["/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/inbox"];
+const sectionRoots = ["/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox"];
 
 function isActive(currentPath: string, url: string) {
   if (url === "/admin") {

@@ -45,9 +45,9 @@ function variation(cur: number, prev: number | null | undefined): string {
 
 const WIX_ANALYTICS_URL = `https://manage.wix.com/dashboard/${PRODUCTION_SITE_ID}/analytics`;
 
-function WixOnlyNotice({ title }: { title: string }) {
+function WixOnlyNotice({ id, title }: { id: string; title: string }) {
   return (
-    <Card id={title === "Visão geral do tráfego" ? "trafego" : "gravacoes"} className="scroll-mt-6">
+    <Card id={id} className="scroll-mt-6">
       <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
       <CardContent className="text-sm text-muted-foreground">
         <p>
@@ -82,6 +82,8 @@ function AnalisePage() {
   const validCur = cur ? cur.ordersCount - cur.canceledCount : 0;
   const validPrev = prev ? prev.ordersCount - prev.canceledCount : 0;
   const maxDay = Math.max(1, ...(cur?.byDay.map((x) => x.revenue) ?? [1]));
+
+  const WIX_ANALYTICS_URL = `https://manage.wix.com/dashboard/${PRODUCTION_SITE_ID}/analytics`;
 
   const insightRows: { label: string; cur: number; prev: number | null; fmt: (n: number) => string }[] = cur
     ? [
