@@ -83,7 +83,6 @@ function AnalisePage() {
   const validPrev = prev ? prev.ordersCount - prev.canceledCount : 0;
   const maxDay = Math.max(1, ...(cur?.byDay.map((x) => x.revenue) ?? [1]));
 
-  const WIX_ANALYTICS_URL = `https://manage.wix.com/dashboard/${PRODUCTION_SITE_ID}/analytics`;
 
   const insightRows: { label: string; cur: number; prev: number | null; fmt: (n: number) => string }[] = cur
     ? [
