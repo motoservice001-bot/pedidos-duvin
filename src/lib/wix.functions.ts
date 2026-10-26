@@ -944,7 +944,15 @@ export const getAnalyticsData = createServerFn({ method: "GET" })
   .inputValidator((d) => rangeSchema.parse(d))
   .handler(async ({ data }) => {
     try {
-      const current = summarizeAnalytics(await searchRawOrders(PRODUCTION_SITE_ID, data.from, data.to));
+      const raw = await searchRawOrders(PRODUCTION_SITE_ID, data.from, data.to);
+      const mapped = raw.map(mapOrder);
+      await enrichPaymentMethods(PRODUCTION_SITE_ID, mapped);
+      mapped.forEach((m, i) => {
+        if (m.payment.paymentMethod && m.payment.paymentMethod !== "—") {
+          raw[i].paymentInfo = { ...(raw[i].paymentInfo ?? {}), paymentMethod: m.payment.paymentMethod };
+        }
+      });
+      const current = summarizeAnalytics(raw);
       let previous: AnalyticsStats | null = null;
       if (data.from) {
         const fromMs = new Date(data.from).getTime();
