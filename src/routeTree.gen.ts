@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAnaliseRouteImport } from './routes/admin.analise'
 import { Route as AdminCanaisRouteImport } from './routes/admin.canais'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
@@ -41,6 +42,11 @@ const PedidosRoute = PedidosRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnaliseRoute = AdminAnaliseRouteImport.update({
+  id: '/analise',
+  path: '/analise',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCanaisRoute = AdminCanaisRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/inbox': typeof AdminInboxRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/pedidos': typeof PedidosRoute
+  '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/inbox': typeof AdminInboxRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/pedidos': typeof PedidosRoute
+  '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/inbox': typeof AdminInboxRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
     | '/admin/inbox'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/pedidos'
+    | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
     | '/admin/inbox'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/pedidos'
+    | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
     | '/admin/inbox'
@@ -217,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analise': {
+      id: '/admin/analise'
+      path: '/analise'
+      fullPath: '/admin/analise'
+      preLoaderRoute: typeof AdminAnaliseRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/canais': {
@@ -299,6 +318,7 @@ const AdminPedidoOrderIdRouteWithChildren =
   AdminPedidoOrderIdRoute._addFileChildren(AdminPedidoOrderIdRouteChildren)
 
 interface AdminRouteChildren {
+  AdminAnaliseRoute: typeof AdminAnaliseRoute
   AdminCanaisRoute: typeof AdminCanaisRoute
   AdminClientesRoute: typeof AdminClientesRoute
   AdminInboxRoute: typeof AdminInboxRoute
@@ -310,6 +330,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnaliseRoute: AdminAnaliseRoute,
   AdminCanaisRoute: AdminCanaisRoute,
   AdminClientesRoute: AdminClientesRoute,
   AdminInboxRoute: AdminInboxRoute,
