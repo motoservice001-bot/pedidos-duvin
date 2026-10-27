@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Kpi, RangeFilter, formatBRL, toIsoEnd, toIsoStart } from "@/components/range-filter";
-import { getAnalyticsData, PRODUCTION_SITE_ID } from "@/lib/wix.functions";
+import { getAnalyticsData, getTrafficData, PRODUCTION_SITE_ID } from "@/lib/wix.functions";
 
 const search = z.object({ from: z.string().optional(), to: z.string().optional() });
 
@@ -76,6 +76,14 @@ function AnalisePage() {
     queryFn: () => fn({ data: { from: toIsoStart(from), to: toIsoEnd(to) } }),
     refetchInterval: 30_000,
   });
+  const tfn = useServerFn(getTrafficData);
+  const tq = useQuery({
+    queryKey: ["wix", "trafego", from ?? "", to ?? ""],
+    queryFn: () => tfn({ data: { from: toIsoStart(from), to: toIsoEnd(to) } }),
+  });
+  const t = tq.data?.data;
+  const fmtD = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+  const maxSess = Math.max(1, ...(t?.current.sessionsByDay.map((x) => x.value) ?? [1]));
   const d = q.data?.data;
   const cur = d?.current;
   const prev = d?.previous ?? null;
@@ -118,16 +126,42 @@ function AnalisePage() {
         {q.data?.error && <p className="text-sm text-destructive">{q.data.error.message} — {q.data.error.detail}</p>}
         {cur && (
           <>
-            <div id="destaques" className="grid scroll-mt-6 grid-cols-2 gap-3 md:grid-cols-4">
-              <Kpi label="Faturamento" value={formatBRL(cur.revenue)} hint={pct(cur.revenue, prev?.revenue)} />
-              <Kpi label="Pedidos" value={String(validCur)} hint={`${cur.paidCount} pagos · ${cur.canceledCount} cancelados`} />
-              <Kpi label="Ticket médio" value={formatBRL(cur.avgTicket)} hint={pct(cur.avgTicket, prev?.avgTicket)} />
-              <Kpi label="Itens vendidos" value={String(cur.itemsSold)} hint={pct(cur.itemsSold, prev?.itemsSold)} />
-              <Kpi label="Descontos" value={formatBRL(cur.discounts)} hint={pct(cur.discounts, prev?.discounts)} />
-              <Kpi label="Frete" value={formatBRL(cur.shipping)} hint={pct(cur.shipping, prev?.shipping)} />
-              <Kpi label="Clientes que voltaram" value={String(cur.returningCustomers)} hint={`${cur.newCustomers} compraram uma vez`} />
-              <Kpi label="Faturamento pago" value={formatBRL(cur.paidRevenue)} hint={`${cur.paidCount} pedidos pagos`} />
-            </div>
+            <Card id="destaques" className="scroll-mt-6">
+              <CardHeader>
+                <CardTitle>Principais estatísticas</CardTitle>
+                {t && (
+                  <p className="text-xs text-muted-foreground">
+                    {fmtD(t.range.start)} – {fmtD(t.range.end)} · em comparação com o período anterior ({fmtD(t.range.prevStart)} – {fmtD(t.range.prevEnd)})
+                  </p>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {tq.isLoading && <p className="text-sm text-muted-foreground">Carregando estatísticas do site…</p>}
+                {tq.data?.error && <p className="text-sm text-destructive">{tq.data.error.message} — {tq.data.error.detail}</p>}
+                {t && (
+                  <>
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      <Kpi label="Sessões do site" value={String(t.current.totals.TOTAL_SESSIONS)} hint={pct(t.current.totals.TOTAL_SESSIONS, t.previous?.TOTAL_SESSIONS)} />
+                      <Kpi label="Vendas totais" value={formatBRL(t.current.totals.TOTAL_SALES)} hint={pct(t.current.totals.TOTAL_SALES, t.previous?.TOTAL_SALES)} />
+                      <Kpi label="Pedidos totais" value={String(t.current.totals.TOTAL_ORDERS)} hint={pct(t.current.totals.TOTAL_ORDERS, t.previous?.TOTAL_ORDERS)} />
+                      <Kpi label="Visitantes únicos" value={String(t.current.totals.TOTAL_UNIQUE_VISITORS)} hint={pct(t.current.totals.TOTAL_UNIQUE_VISITORS, t.previous?.TOTAL_UNIQUE_VISITORS)} />
+                      <Kpi label="Cliques para contato" value={String(t.current.totals.CLICKS_TO_CONTACT)} hint={pct(t.current.totals.CLICKS_TO_CONTACT, t.previous?.CLICKS_TO_CONTACT)} />
+                      <Kpi label="Formulários enviados" value={String(t.current.totals.TOTAL_FORMS_SUBMITTED)} hint={pct(t.current.totals.TOTAL_FORMS_SUBMITTED, t.previous?.TOTAL_FORMS_SUBMITTED)} />
+                      <Kpi label="Taxa de conversão" value={t.current.totals.TOTAL_SESSIONS ? `${((t.current.totals.TOTAL_ORDERS / t.current.totals.TOTAL_SESSIONS) * 100).toFixed(1).replace(".", ",")}%` : "0%"} hint="pedidos ÷ sessões" />
+                      <Kpi label="Ticket médio" value={formatBRL(t.current.totals.TOTAL_ORDERS ? t.current.totals.TOTAL_SALES / t.current.totals.TOTAL_ORDERS : 0)} hint="vendas ÷ pedidos" />
+                    </div>
+                    <div>
+                      <h3 className="mb-2 text-sm font-medium">Sessões por dia</h3>
+                      <div className="flex h-32 items-end gap-1">
+                        {t.current.sessionsByDay.map((x) => (
+                          <div key={x.date} title={`${new Date(`${x.date}T00:00:00`).toLocaleDateString("pt-BR")}: ${x.value} sessões`} className="min-w-[4px] flex-1 rounded-t bg-gold" style={{ height: `${Math.max(2, (x.value / maxSess) * 100)}%` }} />
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
 
             <Card id="tempo-real" className="scroll-mt-6">
               <CardHeader>
@@ -162,7 +196,19 @@ function AnalisePage() {
             </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <WixOnlyNotice id="trafego" title="Visão geral do tráfego" />
+              <Card id="trafego" className="scroll-mt-6">
+                <CardHeader><CardTitle>Visão geral do tráfego</CardTitle></CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  {t ? (
+                    <>
+                      <div className="flex justify-between border-b pb-1.5"><span>Sessões</span><b>{t.current.totals.TOTAL_SESSIONS}</b></div>
+                      <div className="flex justify-between border-b pb-1.5"><span>Visitantes únicos</span><b>{t.current.totals.TOTAL_UNIQUE_VISITORS}</b></div>
+                      <div className="flex justify-between"><span>Sessões por visitante</span><b>{t.current.totals.TOTAL_UNIQUE_VISITORS ? (t.current.totals.TOTAL_SESSIONS / t.current.totals.TOTAL_UNIQUE_VISITORS).toFixed(2).replace(".", ",") : "0"}</b></div>
+                      <a href={WIX_ANALYTICS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 pt-2 text-gold hover:underline">Origem do tráfego no Wix <ExternalLink className="h-3.5 w-3.5" /></a>
+                    </>
+                  ) : <p className="text-muted-foreground">Carregando…</p>}
+                </CardContent>
+              </Card>
               <WixOnlyNotice id="gravacoes" title="Gravações de sessões" />
             </div>
 
