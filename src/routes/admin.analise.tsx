@@ -148,7 +148,7 @@ function AnalisePage() {
                       <Kpi label="Cliques para contato" value={String(t.current.totals.CLICKS_TO_CONTACT)} hint={pct(t.current.totals.CLICKS_TO_CONTACT, t.previous?.CLICKS_TO_CONTACT)} />
                       <Kpi label="Formulários enviados" value={String(t.current.totals.TOTAL_FORMS_SUBMITTED)} hint={pct(t.current.totals.TOTAL_FORMS_SUBMITTED, t.previous?.TOTAL_FORMS_SUBMITTED)} />
                       <Kpi label="Taxa de conversão" value={t.current.totals.TOTAL_SESSIONS ? `${((t.current.totals.TOTAL_ORDERS / t.current.totals.TOTAL_SESSIONS) * 100).toFixed(1).replace(".", ",")}%` : "0%"} hint="pedidos ÷ sessões" />
-                      <Kpi label="Ticket médio" value={formatBRL(cur.avgTicket)} hint={pct(cur.avgTicket, prev?.avgTicket)} />
+                      <Kpi label="Ticket médio" value={formatBRL(t.current.totals.TOTAL_ORDERS ? t.current.totals.TOTAL_SALES / t.current.totals.TOTAL_ORDERS : 0)} hint="vendas ÷ pedidos" />
                     </div>
                     <div>
                       <h3 className="mb-2 text-sm font-medium">Sessões por dia</h3>
