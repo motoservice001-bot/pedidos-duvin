@@ -1168,3 +1168,46 @@ export const sendMessage = createServerFn({ method: "POST" })
       return { ok: false, error: toWixClientError(error) };
     }
   });
+
+const TRAFFIC_TYPES = ["TOTAL_SESSIONS", "TOTAL_UNIQUE_VISITORS", "TOTAL_ORDERS", "TOTAL_SALES", "CLICKS_TO_CONTACT", "TOTAL_FORMS_SUBMITTED"] as const;
+export type TrafficTotals = Record<(typeof TRAFFIC_TYPES)[number], number>;
+
+async function fetchTraffic(start: Date, end: Date): Promise<{ totals: TrafficTotals; sessionsByDay: { date: string; value: number }[] }> {
+  const q = new URLSearchParams();
+  for (const m of TRAFFIC_TYPES) q.append("measurementTypes", m);
+  const ymd = (d: Date) => new Date(d.getTime() - 3 * 3600_000).toISOString().slice(0, 10);
+  q.set("dateRange.startDate", ymd(start));
+  q.set("dateRange.endDate", ymd(end));
+  q.set("timeZone", "America/Sao_Paulo");
+  const data = await wixFetch(`/analytics/v2/site-analytics/data?${q}`, { siteId: PRODUCTION_SITE_ID });
+  const totals = Object.fromEntries(TRAFFIC_TYPES.map((t) => [t, 0])) as TrafficTotals;
+  let sessionsByDay: { date: string; value: number }[] = [];
+  for (const row of data.data ?? []) {
+    if (row.type in totals) totals[row.type as keyof TrafficTotals] = Number(row.total ?? 0);
+    if (row.type === "TOTAL_SESSIONS") sessionsByDay = (row.values ?? []).map((v: any) => ({ date: v.date, value: Number(v.value ?? 0) }));
+  }
+  return { totals, sessionsByDay };
+}
+
+export const getTrafficData = createServerFn({ method: "GET" })
+  .inputValidator((d) => rangeSchema.parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const end = data.to ? new Date(data.to) : new Date();
+      const start = data.from ? new Date(data.from) : new Date(end.getTime() - 29 * 86400_000);
+      const span = end.getTime() - start.getTime();
+      const prevEnd = new Date(start.getTime() - 1);
+      const prevStart = new Date(prevEnd.getTime() - span);
+      const [current, previous] = await Promise.all([
+        fetchTraffic(start, end),
+        fetchTraffic(prevStart, prevEnd).catch(() => null),
+      ]);
+      return {
+        data: { current, previous: previous?.totals ?? null, range: { start: start.toISOString(), end: end.toISOString(), prevStart: prevStart.toISOString(), prevEnd: prevEnd.toISOString() } },
+        error: null,
+      };
+    } catch (e) {
+      const err = e as WixApiError;
+      return { data: null, error: { message: "Não foi possível ler o tráfego do Wix", detail: String(err?.message ?? e) } };
+    }
+  });
