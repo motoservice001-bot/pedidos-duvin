@@ -16,13 +16,13 @@ import heroSite from "@/assets/hero-site.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ERP Leve | Loja Pontello Du Vin" },
+      { title: "ERP | Loja Pontello Du Vin" },
       {
         name: "description",
         content:
-          "ERP leve da Loja Pontello Du Vin: pedidos, vendas, pagamentos, relatórios e financeiro em um só painel.",
+          "ERP da Loja Pontello Du Vin: pedidos, vendas, pagamentos, relatórios e financeiro em um só painel.",
       },
-      { property: "og:title", content: "ERP Leve | Loja Pontello Du Vin" },
+      { property: "og:title", content: "ERP | Loja Pontello Du Vin" },
       {
         property: "og:description",
         content:
@@ -71,7 +71,7 @@ function Index() {
             </div>
           </div>
           <span className="hidden rounded-full border border-gold/50 bg-black/30 px-3 py-1 text-xs font-medium tracking-wide text-gold sm:inline">
-            ERP leve
+            ERP
           </span>
         </header>
 
@@ -80,7 +80,7 @@ function Index() {
             Gestão da loja
           </p>
           <h1 className="mt-4 max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            ERP leve para a operação da sua loja
+            ERP para a operação da sua loja
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80">
             Foco na operação da loja: <strong className="text-white">pedidos, vendas,
