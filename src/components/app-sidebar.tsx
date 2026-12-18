@@ -7,6 +7,7 @@ import {
   FileBarChart,
   Inbox,
   LineChart,
+  Menu,
   LayoutDashboard,
   Megaphone,
   Settings,
@@ -30,6 +31,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 type SubItem = { title: string; url: string; hash?: string };
@@ -123,10 +125,28 @@ export function AppSidebar() {
   const currentPath = useRouterState({
     select: (router) => router.location.pathname,
   });
+  const { setOpen, isMobile, toggleSidebar, open } = useSidebar();
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border py-4">
+    <Sidebar
+      collapsible="icon"
+      onMouseEnter={() => {
+        if (!isMobile) setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (!isMobile) setOpen(false);
+      }}
+    >
+      <SidebarHeader className="border-b border-sidebar-border py-3">
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={open ? "Fechar menu lateral" : "Abrir menu lateral"}
+          title={open ? "Fechar menu lateral" : "Abrir menu lateral"}
+          className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground transition hover:bg-sidebar-accent hover:text-gold"
+        >
+          <Menu className="h-6 w-6" />
+        </button>
         <div className="flex items-center gap-2 px-1">
           <img src={logo} alt="Pontello Duvin" className="h-9 w-9 shrink-0 rounded-full border border-gold/50 object-cover" />
           <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
@@ -154,7 +174,7 @@ export function AppSidebar() {
                         tooltip={item.title}
                         className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold"
                       >
-                        <Link to={item.url}>
+                        <Link to={item.url} onClick={() => { if (!isMobile) setOpen(false); }}>
                           <item.icon />
                           <span>{item.title}</span>
                         </Link>
@@ -186,7 +206,7 @@ export function AppSidebar() {
                           {item.subItems.map((sub) => (
                             <SidebarMenuSubItem key={`${sub.url}#${sub.hash ?? ""}`}>
                               <SidebarMenuSubButton asChild>
-                                <Link to={sub.url} hash={sub.hash}>
+                                <Link to={sub.url} hash={sub.hash} onClick={() => { if (!isMobile) setOpen(false); }}>
                                   <span>{sub.title}</span>
                                 </Link>
                               </SidebarMenuSubButton>

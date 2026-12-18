@@ -8,7 +8,7 @@ import { BellAlert } from "@/components/bell-alert";
 import { LoginGate } from "@/components/login-gate";
 import { sair } from "@/lib/auth.functions";
 import { encerrarSessao, tocarSessao } from "@/lib/login-log";
-import { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -38,6 +38,9 @@ export const Route = createFileRoute("/admin")({
 function AdminLayout() {
   const sairFn = useServerFn(sair);
   const queryClient = useQueryClient();
+  // Sidebar igual ao suahospedagem.srv.br: recolhido em faixa de ícones,
+  // expande ao passar o mouse e recolhe ao sair.
+  const [sidebarAberto, setSidebarAberto] = useState(false);
   useEffect(() => {
     tocarSessao();
     const t = setInterval(tocarSessao, 30000);
@@ -58,7 +61,7 @@ function AdminLayout() {
   };
   return (
     <LoginGate>
-    <SidebarProvider className="admin-shell">
+    <SidebarProvider className="admin-shell" open={sidebarAberto} onOpenChange={setSidebarAberto} style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">

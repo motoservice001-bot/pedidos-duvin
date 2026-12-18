@@ -175,3 +175,16 @@
   60% { transform: rotate(-7deg); }
   75% { transform: rotate(4deg); }
 }
+
+/* Sidebar no estilo do suahospedagem.srv.br:
+   recolhido = faixa escura só de ícones; expandido = fundo claro. */
+div[data-state="expanded"] {
+  --sidebar: oklch(0.96 0.01 85);
+  --sidebar-foreground: oklch(0.2 0.01 60);
+  --sidebar-accent: oklch(0.91 0.03 85);
+  --sidebar-accent-foreground: oklch(0.2 0.01 60);
+  --sidebar-border: oklch(0.2 0.01 60 / 10%);
+}
+[data-sidebar="sidebar"] {
+  transition: background-color 0.2s ease-linear;
+}
