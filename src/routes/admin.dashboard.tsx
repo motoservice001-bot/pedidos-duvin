@@ -84,7 +84,17 @@ function DashboardPage() {
             />
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => {
+                const original = document.title;
+                const hoje = new Date().toLocaleDateString("pt-BR");
+                document.title = `Vendas ${hoje}`;
+                const restore = () => {
+                  document.title = original;
+                  window.removeEventListener("afterprint", restore);
+                };
+                window.addEventListener("afterprint", restore);
+                window.print();
+              }}
               className="inline-flex items-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-medium hover:bg-gold/20"
             >
               <Printer className="h-4 w-4 text-gold" />
