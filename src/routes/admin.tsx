@@ -19,6 +19,8 @@ import {
 const searchSchema = z.object({
   site: z.string().optional(),
   order: z.string().optional(),
+  from: z.string().optional(),
+  to: z.string().optional(),
 });
 
 export const Route = createFileRoute("/admin")({

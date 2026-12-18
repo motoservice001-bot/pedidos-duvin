@@ -4,6 +4,7 @@ import { logoPontello as logo } from "@/assets/logo";
 import {
   ChevronRight,
   ExternalLink,
+  FileBarChart,
   Inbox,
   LineChart,
   LayoutDashboard,
@@ -84,10 +85,29 @@ const navItems: NavItem[] = [
     ],
   },
   { title: "Inbox - Msg de clientes", url: "/admin/inbox", icon: Inbox },
+  {
+    title: "Relatórios",
+    url: "/admin/relatorio/resumo-geral",
+    icon: FileBarChart,
+    subItems: [
+      { title: "Resumo geral", url: "/admin/relatorio/resumo-geral" },
+      { title: "Vendas por dia", url: "/admin/relatorio/vendas-por-dia" },
+      { title: "Faturamento e financeiro", url: "/admin/relatorio/faturamento" },
+      { title: "Situação do pagamento", url: "/admin/relatorio/pagamentos" },
+      { title: "Pagamentos pendentes", url: "/admin/relatorio/pagamentos-pendentes" },
+      { title: "Formas de pagamento", url: "/admin/relatorio/formas-pagamento" },
+      { title: "Produtos mais vendidos", url: "/admin/relatorio/produtos-mais-vendidos" },
+      { title: "Melhores clientes", url: "/admin/relatorio/melhores-clientes" },
+      { title: "Pedidos cancelados", url: "/admin/relatorio/pedidos-cancelados" },
+      { title: "Cupons e descontos", url: "/admin/relatorio/cupons-e-descontos" },
+      { title: "Canais de venda", url: "/admin/relatorio/canais-de-venda" },
+      { title: "Clientes novos e recorrentes", url: "/admin/relatorio/clientes-novos-e-recorrentes" },
+    ],
+  },
   { title: "Configurações", url: "/admin/configuracoes", icon: Settings },
 ];
 
-const sectionRoots = ["/admin/dashboard", "/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox", "/admin/configuracoes"];
+const sectionRoots = ["/admin/dashboard", "/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox", "/admin/configuracoes", "/admin/relatorio"];
 
 function isActive(currentPath: string, url: string) {
   if (url === "/admin") {

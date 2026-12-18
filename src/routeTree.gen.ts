@@ -23,6 +23,7 @@ import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminResumoRouteImport } from './routes/admin.resumo'
 import { Route as AdminVendasRouteImport } from './routes/admin.vendas'
 import { Route as AdminPedidoOrderIdRouteImport } from './routes/admin.pedido.$orderId'
+import { Route as AdminRelatorioTipoRouteImport } from './routes/admin.relatorio.$tipo'
 import { Route as AdminPedidoOrderIdEtiquetaRouteImport } from './routes/admin.pedido.$orderId.etiqueta'
 import { Route as AdminPedidoOrderIdRelatorioRouteImport } from './routes/admin.pedido.$orderId.relatorio'
 
@@ -96,6 +97,11 @@ const AdminPedidoOrderIdRoute = AdminPedidoOrderIdRouteImport.update({
   path: '/pedido/$orderId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRelatorioTipoRoute = AdminRelatorioTipoRouteImport.update({
+  id: '/relatorio/$tipo',
+  path: '/relatorio/$tipo',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPedidoOrderIdEtiquetaRoute =
   AdminPedidoOrderIdEtiquetaRouteImport.update({
     id: '/etiqueta',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/admin/vendas': typeof AdminVendasRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
+  '/admin/relatorio/$tipo': typeof AdminRelatorioTipoRoute
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
   '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
 }
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/admin/vendas': typeof AdminVendasRoute
   '/admin': typeof AdminIndexRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
+  '/admin/relatorio/$tipo': typeof AdminRelatorioTipoRoute
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
   '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
 }
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/admin/vendas': typeof AdminVendasRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/pedido/$orderId': typeof AdminPedidoOrderIdRouteWithChildren
+  '/admin/relatorio/$tipo': typeof AdminRelatorioTipoRoute
   '/admin/pedido/$orderId/etiqueta': typeof AdminPedidoOrderIdEtiquetaRoute
   '/admin/pedido/$orderId/relatorio': typeof AdminPedidoOrderIdRelatorioRoute
 }
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/admin/vendas'
     | '/admin/'
     | '/admin/pedido/$orderId'
+    | '/admin/relatorio/$tipo'
     | '/admin/pedido/$orderId/etiqueta'
     | '/admin/pedido/$orderId/relatorio'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/admin/vendas'
     | '/admin'
     | '/admin/pedido/$orderId'
+    | '/admin/relatorio/$tipo'
     | '/admin/pedido/$orderId/etiqueta'
     | '/admin/pedido/$orderId/relatorio'
   id:
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/admin/vendas'
     | '/admin/'
     | '/admin/pedido/$orderId'
+    | '/admin/relatorio/$tipo'
     | '/admin/pedido/$orderId/etiqueta'
     | '/admin/pedido/$orderId/relatorio'
   fileRoutesById: FileRoutesById
@@ -325,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPedidoOrderIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/relatorio/$tipo': {
+      id: '/admin/relatorio/$tipo'
+      path: '/relatorio/$tipo'
+      fullPath: '/admin/relatorio/$tipo'
+      preLoaderRoute: typeof AdminRelatorioTipoRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/pedido/$orderId/etiqueta': {
       id: '/admin/pedido/$orderId/etiqueta'
       path: '/etiqueta'
@@ -367,6 +386,7 @@ interface AdminRouteChildren {
   AdminVendasRoute: typeof AdminVendasRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminPedidoOrderIdRoute: typeof AdminPedidoOrderIdRouteWithChildren
+  AdminRelatorioTipoRoute: typeof AdminRelatorioTipoRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -381,6 +401,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminVendasRoute: AdminVendasRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminPedidoOrderIdRoute: AdminPedidoOrderIdRouteWithChildren,
+  AdminRelatorioTipoRoute: AdminRelatorioTipoRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
