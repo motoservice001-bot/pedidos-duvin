@@ -60,7 +60,7 @@ function Index() {
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 py-8">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img src={logo} alt="Pontello Du Vin" className="h-11 w-11 rounded-full border border-gold/50 object-cover" />
+            <img src={logo} alt="Pontello Du Vin" className="h-20 w-20 rounded-full border border-gold/50 object-cover" />
             <div className="leading-tight">
               <p className="font-serif text-lg font-semibold tracking-wide">Pontello Duvin</p>
               <p className="text-[10px] uppercase tracking-[0.28em] text-white/60">
