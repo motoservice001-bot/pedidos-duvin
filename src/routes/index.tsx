@@ -8,10 +8,10 @@ import {
   ShoppingBag,
   Users,
   Wallet,
-  Wine,
 } from "lucide-react";
 
 import heroSite from "@/assets/hero-site.jpg";
+import { logoPontello as logo } from "@/assets/logo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -60,9 +60,7 @@ function Index() {
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 py-8">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-gold/15">
-              <Wine className="h-5 w-5 text-gold" />
-            </span>
+            <img src={logo} alt="Pontello Du Vin" className="h-11 w-11 rounded-full border border-gold/50 object-cover" />
             <div className="leading-tight">
               <p className="font-serif text-lg font-semibold tracking-wide">Pontello Duvin</p>
               <p className="text-[10px] uppercase tracking-[0.28em] text-white/60">

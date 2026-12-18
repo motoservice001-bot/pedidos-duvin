@@ -1,4 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+
+import { logoPontello as logo } from "@/assets/logo";
 import {
   ChevronRight,
   ExternalLink,
@@ -104,7 +106,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border py-4">
         <div className="flex items-center gap-2 px-1">
-          <Wine className="h-5 w-5 shrink-0 text-gold" />
+          <img src={logo} alt="Pontello Duvin" className="h-9 w-9 shrink-0 rounded-full border border-gold/50 object-cover" />
           <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
             <span className="font-serif text-base text-sidebar-foreground">Pontello Duvin</span>
             <span className="text-[10px] uppercase tracking-[0.22em] text-sidebar-foreground/50">
