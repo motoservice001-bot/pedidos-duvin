@@ -143,7 +143,7 @@ function VendasPage() {
                           <tr key={i} className={`border-t ${pendente ? "bg-destructive/10" : ""}`}>
                             <td className="py-1.5 pr-4 whitespace-nowrap">{p.date ? new Date(p.date).toLocaleDateString("pt-BR") : "—"}</td>
                             <td className="pr-4">{p.name}</td>
-                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{/boleto/i.test(p.method) && (<span className="inline-flex h-5 items-center rounded border bg-white px-1" title="Boleto bancário"><Barcode className="h-4 w-6 text-neutral-800" /></span>)}{p.method || "—"}{p.bank ? ` (${p.bank})` : ""}
+                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{/pix/i.test(p.method) && (<img src="https://cdn.simpleicons.org/pix" alt="PIX" title="PIX" className="h-5 w-auto rounded border bg-white px-1 py-0.5" loading="lazy" />)}{/boleto/i.test(p.method) && (<span className="inline-flex h-5 items-center rounded border bg-white px-1" title="Boleto bancário"><Barcode className="h-4 w-6 text-neutral-800" /></span>)}{p.method || "—"}{p.bank ? ` (${p.bank})` : ""}
                             {/pix/i.test(p.method) && (
                               <span className="block text-xs text-muted-foreground">
                                 {p.installments && p.installments > 1 ? `a prazo · ${p.installments}x` : "à vista"}
