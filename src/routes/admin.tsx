@@ -65,7 +65,7 @@ function AdminLayout() {
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
-          <SidebarTrigger className="-ml-1 text-white/80 hover:bg-white/10 hover:text-gold" />
+          <SidebarTrigger className="-ml-1 h-12 w-12 shrink-0 text-white hover:bg-white/10 hover:text-gold [&_svg]:h-8 [&_svg]:w-8" />
           <img
             src={logoPontelloPB}
             alt="Pontello Du Vin"
@@ -83,7 +83,7 @@ function AdminLayout() {
           <button
             type="button"
             onClick={gerarPdf}
-            className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground shadow transition hover:bg-gold/90"
+            className="hidden items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground shadow transition hover:bg-gold/90 sm:inline-flex"
           >
             <FileDown className="h-4 w-4" />
             Gerar PDF
