@@ -1,21 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  BarChart3,
+  CreditCard,
+  FileText,
+  Inbox,
+  ShoppingBag,
+  Users,
+  Wallet,
+  Wine,
+} from "lucide-react";
 
 import heroSite from "@/assets/hero-site.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pedidos do Site | Loja Pontello Du Vin" },
+      { title: "ERP Leve | Loja Pontello Du Vin" },
       {
         name: "description",
         content:
-          "Pedidos do Site para consultar pedidos recentes, dados dos clientes e detalhes de pagamento da loja Pontello Du Vin.",
+          "ERP leve da Loja Pontello Du Vin: pedidos, vendas, pagamentos, relatórios e financeiro em um só painel.",
       },
-      { property: "og:title", content: "Pedidos do Site | Loja Pontello Du Vin" },
+      { property: "og:title", content: "ERP Leve | Loja Pontello Du Vin" },
       {
         property: "og:description",
         content:
-          "Consulte pedidos recentes, endereços de entrega e movimentação financeira da Pontello Du Vin.",
+          "Pedidos, vendas, pagamentos, relatórios e financeiro da Pontello Du Vin em um só painel.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,33 +35,99 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const modulos = [
+  { icon: BarChart3, titulo: "Dashboard", texto: "Gráfico de vendas e indicadores do período" },
+  { icon: ShoppingBag, titulo: "Pedidos", texto: "Pedidos recentes, etiquetas e relatórios" },
+  { icon: CreditCard, titulo: "Pagamentos", texto: "Cartão, PIX e boleto, com pendências sinalizadas" },
+  { icon: Wallet, titulo: "Financeiro", texto: "Faturamento, ticket médio e taxas de processamento" },
+  { icon: Users, titulo: "Clientes", texto: "Cadastro e histórico de compras" },
+  { icon: Inbox, titulo: "Inbox", texto: "Mensagens dos clientes com alerta sonoro" },
+];
+
 function Index() {
   return (
-    <div
-      className="relative flex min-h-screen items-center justify-center bg-fixed bg-cover bg-center px-6"
-      style={{ backgroundImage: `url(${heroSite})` }}
-    >
-      <div className="absolute inset-0 bg-foreground/25" aria-hidden="true" />
-      <div className="relative z-10 max-w-md text-center">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-background">
-          Pontello Duvin
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-background/75">
-          Acesse a área administrativa para consultar pedidos recentes e detalhes dos clientes da sua
-          loja
-        </p>
-        <div className="mx-auto mt-6 max-w-sm rounded-xl border border-gold/50 bg-black/35 px-5 py-4 backdrop-blur-sm">
-          <p className="font-serif text-lg font-semibold tracking-wide text-gold">ERP leve</p>
-          <p className="mt-1 text-sm leading-relaxed text-background/90">
-            Foco na operação da loja: pedidos, vendas, pagamentos, relatórios e financeiro.
+    <div className="relative min-h-screen overflow-hidden bg-neutral-950 text-white">
+      <div
+        className="absolute inset-0 bg-cover bg-center opacity-45"
+        style={{ backgroundImage: `url(${heroSite})` }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-black/85"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 py-8">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-gold/15">
+              <Wine className="h-5 w-5 text-gold" />
+            </span>
+            <div className="leading-tight">
+              <p className="font-serif text-lg font-semibold tracking-wide">Pontello Duvin</p>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-white/60">
+                Área administrativa
+              </p>
+            </div>
+          </div>
+          <span className="hidden rounded-full border border-gold/50 bg-black/30 px-3 py-1 text-xs font-medium tracking-wide text-gold sm:inline">
+            ERP leve
+          </span>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center py-14 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold">
+            Gestão da loja
           </p>
-        </div>
-        <Link
-          to="/admin/dashboard"
-          className="mt-8 inline-flex items-center justify-center rounded-md bg-gold px-6 py-2.5 text-sm font-medium tracking-wide text-gold-foreground shadow-lg transition-colors hover:bg-gold/90"
-        >
-          Entrar Área Administrativa do site
-        </Link>
+          <h1 className="mt-4 max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            ERP leve para a operação da sua loja
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80">
+            Foco na operação da loja: <strong className="text-white">pedidos, vendas,
+            pagamentos, relatórios e financeiro</strong> — tudo em um só painel, com os dados
+            atualizados da Loja Pontello Duvin.
+          </p>
+
+          <Link
+            to="/admin/dashboard"
+            className="group mt-9 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-sm font-semibold tracking-wide text-gold-foreground shadow-xl shadow-black/40 transition hover:bg-gold/90"
+          >
+            Entrar na área administrativa
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+
+          <div className="mt-14 grid w-full max-w-4xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
+            {modulos.map((m) => (
+              <div
+                key={m.titulo}
+                className="rounded-2xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md transition hover:border-gold/40 hover:bg-white/[0.09]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold/15">
+                  <m.icon className="h-5 w-5 text-gold" />
+                </span>
+                <p className="mt-3 font-serif text-base font-semibold">{m.titulo}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/70">{m.texto}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-10 inline-flex items-center gap-2 text-xs text-white/55">
+            <FileText className="h-3.5 w-3.5 text-gold/80" />
+            Relatórios em PDF gerados direto de cada tela
+          </p>
+        </main>
+
+        <footer className="flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-xs text-white/50 sm:flex-row">
+          <span>Loja Pontello Du Vin</span>
+          <a
+            href="https://www.pontelloduvin.com.br/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-gold"
+          >
+            pontelloduvin.com.br
+          </a>
+        </footer>
       </div>
     </div>
   );
