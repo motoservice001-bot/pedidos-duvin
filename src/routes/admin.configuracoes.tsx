@@ -1,13 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ExternalLink, History, LogOut, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
+import { Bell, ExternalLink, History, LogOut, ShieldCheck, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { InstallAppButton } from "@/components/install-app-button";
 import { sair, verificarAcesso } from "@/lib/auth.functions";
 import {
-  limparRegistrosLogin,
   lerRegistrosLogin,
   type RegistroLogin,
 } from "@/lib/login-log";
@@ -99,7 +98,19 @@ function Configuracoes() {
         </button>
       </Cartao>
 
-      <Cartao icon={History} titulo="Relatório de login de acesso">
+      <details className="group rounded-2xl border bg-card p-5 shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-serif text-lg font-semibold [&::-webkit-details-marker]:hidden">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold/15">
+            <History className="h-5 w-5 text-gold" />
+          </span>
+          Relatório de login de acesso
+          <span className="ml-auto text-sm font-normal text-muted-foreground">
+            {registros.length} registro(s) ·{" "}
+            <span className="group-open:hidden">abrir ▾</span>
+            <span className="hidden group-open:inline">fechar ▴</span>
+          </span>
+        </summary>
+        <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
         <p>
           Acessos registrados neste aparelho:{" "}
           <strong className="text-foreground">{registros.length}</strong>
@@ -148,19 +159,10 @@ function Configuracoes() {
                 </tbody>
               </table>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                limparRegistrosLogin();
-                setRegistros([]);
-              }}
-              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/50"
-            >
-              <Trash2 className="h-4 w-4" /> Limpar relatório
-            </button>
           </>
         )}
-      </Cartao>
+      </div>
+      </details>
 
       <Cartao icon={Bell} titulo="Notificações">
         <label className="flex cursor-pointer items-center justify-between gap-4">
