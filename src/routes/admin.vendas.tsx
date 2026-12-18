@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp } from "lucide-react";
+import { Barcode, TrendingUp } from "lucide-react";
 import { z } from "zod";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -143,7 +143,7 @@ function VendasPage() {
                           <tr key={i} className={`border-t ${pendente ? "bg-destructive/10" : ""}`}>
                             <td className="py-1.5 pr-4 whitespace-nowrap">{p.date ? new Date(p.date).toLocaleDateString("pt-BR") : "—"}</td>
                             <td className="pr-4">{p.name}</td>
-                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{p.method || "—"}{p.bank ? ` (${p.bank})` : ""}
+                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{/boleto/i.test(p.method) && (<span className="inline-flex h-5 items-center rounded border bg-white px-1" title="Boleto bancário"><Barcode className="h-4 w-6 text-neutral-800" /></span>)}{p.method || "—"}{p.bank ? ` (${p.bank})` : ""}
                             {/pix/i.test(p.method) && (
                               <span className="block text-xs text-muted-foreground">
                                 {p.installments && p.installments > 1 ? `a prazo · ${p.installments}x` : "à vista"}
