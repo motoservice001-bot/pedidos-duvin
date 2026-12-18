@@ -72,7 +72,7 @@ function DashboardPage() {
             <div>
               <h1 className="font-serif text-2xl tracking-tight">Dashboard</h1>
               <p className="text-sm text-muted-foreground">
-                Gráfico de vendas dos pedidos da loja no Wix.
+                Gráfico de vendas dos pedidos da loja.
               </p>
             </div>
           </div>
