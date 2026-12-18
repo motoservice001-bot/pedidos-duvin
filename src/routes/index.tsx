@@ -39,6 +39,12 @@ function Index() {
           Acesse a área administrativa para consultar pedidos recentes e detalhes dos clientes da sua
           loja
         </p>
+        <div className="mx-auto mt-6 max-w-sm rounded-xl border border-gold/50 bg-black/35 px-5 py-4 backdrop-blur-sm">
+          <p className="font-serif text-lg font-semibold tracking-wide text-gold">ERP leve</p>
+          <p className="mt-1 text-sm leading-relaxed text-background/90">
+            Foco na operação da loja: pedidos, vendas, pagamentos, relatórios e financeiro.
+          </p>
+        </div>
         <Link
           to="/admin/dashboard"
           className="mt-8 inline-flex items-center justify-center rounded-md bg-gold px-6 py-2.5 text-sm font-medium tracking-wide text-gold-foreground shadow-lg transition-colors hover:bg-gold/90"
