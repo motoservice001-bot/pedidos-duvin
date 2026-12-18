@@ -690,7 +690,7 @@ export interface SalesReport {
   avgTicket: number;
   itemsSold: number;
   currency: string;
-  byDay: { date: string; revenue: number; orders: number }[];
+  byDay: { date: string; revenue: number; orders: number; customers: { name: string; total: number }[] }[];
   topProducts: { name: string; quantity: number; revenue: number }[];
   topCustomers: { name: string; email: string; orders: number; revenue: number }[];
   byPaymentStatus: { status: string; count: number }[];
@@ -706,7 +706,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
         discounts: 0, shipping: 0, avgTicket: 0, itemsSold: 0, currency: "BRL",
         byDay: [], topProducts: [], topCustomers: [], byPaymentStatus: [],
       };
-      const days = new Map<string, { revenue: number; orders: number }>();
+      const days = new Map<string, { revenue: number; orders: number; customers: { name: string; total: number }[] }>();
       const products = new Map<string, { quantity: number; revenue: number }>();
       const customers = new Map<string, { name: string; email: string; orders: number; revenue: number }>();
       const statuses = new Map<string, number>();
@@ -722,8 +722,11 @@ export const getSalesReport = createServerFn({ method: "GET" })
         r.discounts += Number(o.priceSummary?.discount?.amount ?? 0) || 0;
         r.shipping += Number(o.priceSummary?.shipping?.amount ?? 0) || 0;
         const day = (o.createdDate ?? "").slice(0, 10);
-        const d = days.get(day) ?? { revenue: 0, orders: 0 };
-        d.revenue += total; d.orders++; days.set(day, d);
+        const d = days.get(day) ?? { revenue: 0, orders: 0, customers: [] };
+        d.revenue += total; d.orders++;
+        const bc = o.billingInfo?.contactDetails ?? {};
+        d.customers.push({ name: `${bc.firstName ?? ""} ${bc.lastName ?? ""}`.trim() || o.buyerInfo?.email || "Cliente", total });
+        days.set(day, d);
         for (const li of o.lineItems ?? []) {
           const name = li.productName?.translated ?? li.productName?.original ?? "Produto";
           const qty = Number(li.quantity ?? 0) || 0;
@@ -876,7 +879,7 @@ export interface AnalyticsStats {
   avgItemsPerOrder: number;
   paymentMethods: { method: string; count: number; revenue: number }[];
   channels: { channel: string; count: number; revenue: number }[];
-  byDay: { date: string; revenue: number; orders: number }[];
+  byDay: { date: string; revenue: number; orders: number; customers: { name: string; total: number }[] }[];
 }
 
 function summarizeAnalytics(orders: any[]): AnalyticsStats {
@@ -888,7 +891,7 @@ function summarizeAnalytics(orders: any[]): AnalyticsStats {
   };
   const methods = new Map<string, { count: number; revenue: number }>();
   const channels = new Map<string, { count: number; revenue: number }>();
-  const days = new Map<string, { revenue: number; orders: number }>();
+  const days = new Map<string, { revenue: number; orders: number; customers: { name: string; total: number }[] }>();
   const emails = new Map<string, number>();
   for (const o of orders) {
     s.ordersCount++;
@@ -901,7 +904,7 @@ function summarizeAnalytics(orders: any[]): AnalyticsStats {
     if (o.paymentStatus === "PAID") { s.paidCount++; s.paidRevenue += total; }
     if (disc > 0 || (o.appliedDiscounts ?? []).length) { s.ordersWithDiscount++; s.totalDiscount += disc; }
     const day = (o.createdDate ?? "").slice(0, 10);
-    const dv = days.get(day) ?? { revenue: 0, orders: 0 };
+    const dv = days.get(day) ?? { revenue: 0, orders: 0, customers: [] };
     dv.revenue += total; dv.orders++; days.set(day, dv);
     for (const li of o.lineItems ?? []) s.itemsSold += Number(li.quantity ?? 0) || 0;
     const m = getPaymentMethod(o);

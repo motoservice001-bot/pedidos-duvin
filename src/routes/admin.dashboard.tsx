@@ -58,6 +58,7 @@ function DashboardPage() {
     dia: formatDay(d.date),
     faturamento: d.revenue,
     pedidos: d.orders,
+    clientes: d.customers ?? [],
   }));
 
   return (
@@ -125,12 +126,8 @@ function DashboardPage() {
                         tickFormatter={(v: number) => formatBRL(v)}
                         width={90}
                       />
-                      <Tooltip
-                        formatter={(value: number, name: string) =>
-                          name === "faturamento" ? [formatBRL(value), "Faturamento"] : [value, "Pedidos"]
-                        }
-                      />
-                      <Bar dataKey="faturamento" fill="var(--gold)" radius={[4, 4, 0, 0]} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.4 }} />
+                      <Bar dataKey="faturamento" fill="var(--gold)" shape={<Bar3D />} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -140,5 +137,60 @@ function DashboardPage() {
         )}
       </main>
     </div>
+  );
+}
+
+type TooltipEntry = {
+  payload?: {
+    dia: string;
+    faturamento: number;
+    pedidos: number;
+    clientes: { name: string; total: number }[];
+  };
+};
+
+function ChartTooltip({ active, payload }: { active?: boolean; payload?: TooltipEntry[] }) {
+  const d = payload?.[0]?.payload;
+  if (!active || !d) return null;
+  return (
+    <div className="rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md">
+      <p className="font-medium">
+        {d.dia} · {formatBRL(d.faturamento)} · {d.pedidos} pedido{d.pedidos === 1 ? "" : "s"}
+      </p>
+      {d.clientes.length > 0 && (
+        <ul className="mt-1 space-y-0.5 text-muted-foreground">
+          {d.clientes.map((c, i) => (
+            <li key={i} className="flex justify-between gap-4">
+              <span>{c.name}</span>
+              <span>{formatBRL(c.total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// Barra com efeito 3D: face frontal, topo e lateral em tons do dourado.
+function Bar3D(props: { x?: number; y?: number; width?: number; height?: number }) {
+  const { x = 0, y = 0, width = 0, height = 0 } = props;
+  if (height <= 0 || width <= 0) return null;
+  const depth = Math.min(14, width * 0.35);
+  const dx = depth * 0.7;
+  const dy = depth * 0.55;
+  return (
+    <g>
+      <polygon
+        points={`${x},${y} ${x + dx},${y - dy} ${x + width + dx},${y - dy} ${x + width},${y}`}
+        fill="var(--gold)"
+        opacity={0.55}
+      />
+      <polygon
+        points={`${x + width},${y} ${x + width + dx},${y - dy} ${x + width + dx},${y + height - dy} ${x + width},${y + height}`}
+        fill="var(--gold)"
+        opacity={0.35}
+      />
+      <rect x={x} y={y} width={width} height={height} fill="var(--gold)" />
+    </g>
   );
 }
