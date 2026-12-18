@@ -49,7 +49,7 @@ function VendasPage() {
             </span>
             <div>
               <h1 className="font-serif text-2xl tracking-tight">Vendas</h1>
-              <p className="text-sm text-muted-foreground">Dados dos pedidos da loja no Wix.</p>
+              <p className="text-sm text-muted-foreground">Dados da Loja Pontello Duvin.</p>
             </div>
           </div>
           <RangeFilter from={from} to={to} onChange={(f, t) => navigate({ search: { from: f, to: t }, replace: true })} />
