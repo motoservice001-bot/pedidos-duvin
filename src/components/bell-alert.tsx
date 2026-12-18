@@ -44,7 +44,7 @@ export function BellAlert() {
   const anterior = useRef<number | null>(null);
 
   useEffect(() => {
-    if (anterior.current !== null && naoLidas > anterior.current) tocarSino();
+    if (anterior.current !== null && naoLidas > anterior.current && localStorage.getItem("pontello-sino-som") !== "off") tocarSino();
     anterior.current = naoLidas;
   }, [naoLidas]);
 

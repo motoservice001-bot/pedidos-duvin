@@ -8,6 +8,7 @@ import {
   LineChart,
   LayoutDashboard,
   Megaphone,
+  Settings,
   TrendingUp,
   Users,
   Wine,
@@ -83,9 +84,10 @@ const navItems: NavItem[] = [
     ],
   },
   { title: "Inbox - Msg de clientes", url: "/admin/inbox", icon: Inbox },
+  { title: "Configurações", url: "/admin/configuracoes", icon: Settings },
 ];
 
-const sectionRoots = ["/admin/dashboard", "/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox"];
+const sectionRoots = ["/admin/dashboard", "/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox", "/admin/configuracoes"];
 
 function isActive(currentPath: string, url: string) {
   if (url === "/admin") {

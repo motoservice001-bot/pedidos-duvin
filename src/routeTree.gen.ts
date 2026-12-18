@@ -16,6 +16,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnaliseRouteImport } from './routes/admin.analise'
 import { Route as AdminCanaisRouteImport } from './routes/admin.canais'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
@@ -58,6 +59,11 @@ const AdminCanaisRoute = AdminCanaisRouteImport.update({
 const AdminClientesRoute = AdminClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
+    | '/admin/configuracoes'
     | '/admin/dashboard'
     | '/admin/inbox'
     | '/admin/marketing'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
+    | '/admin/configuracoes'
     | '/admin/dashboard'
     | '/admin/inbox'
     | '/admin/marketing'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
+    | '/admin/configuracoes'
     | '/admin/dashboard'
     | '/admin/inbox'
     | '/admin/marketing'
@@ -262,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/admin/clientes'
       preLoaderRoute: typeof AdminClientesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/dashboard': {
@@ -340,6 +359,7 @@ interface AdminRouteChildren {
   AdminAnaliseRoute: typeof AdminAnaliseRoute
   AdminCanaisRoute: typeof AdminCanaisRoute
   AdminClientesRoute: typeof AdminClientesRoute
+  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminInboxRoute: typeof AdminInboxRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
@@ -353,6 +373,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnaliseRoute: AdminAnaliseRoute,
   AdminCanaisRoute: AdminCanaisRoute,
   AdminClientesRoute: AdminClientesRoute,
+  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminInboxRoute: AdminInboxRoute,
   AdminMarketingRoute: AdminMarketingRoute,

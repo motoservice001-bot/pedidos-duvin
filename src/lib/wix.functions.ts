@@ -71,6 +71,9 @@ function authHeaders(extra: Record<string, string> = {}) {
 }
 
 async function wixFetch(path: string, init: RequestInit & { siteId?: string } = {}) {
+  // Nenhum dado da loja sai do servidor sem login no ERP.
+  const { exigirAutenticacao } = await import("./auth-guard.server");
+  await exigirAutenticacao();
   const { siteId, headers, ...rest } = init;
   const res = await fetch(`${GATEWAY_URL}${path}`, {
     ...rest,
