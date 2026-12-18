@@ -27,6 +27,10 @@ export function RangeFilter({
 }) {
   const today = ymd(new Date());
   const daysAgo = (n: number) => ymd(new Date(Date.now() - (n - 1) * 86400000));
+  const isPreset = (n: number) => from === daysAgo(n) && to === today;
+  const isAll = !from && !to;
+  const presetClass = (active: boolean) =>
+    active ? "border-gold bg-gold/20 font-semibold text-foreground hover:bg-gold/25" : "";
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label className="grid gap-1 text-xs text-muted-foreground">
@@ -37,10 +41,10 @@ export function RangeFilter({
         Até
         <Input type="date" value={to ?? ""} onChange={(e) => onChange(from, e.target.value || undefined)} />
       </label>
-      <Button variant="outline" size="sm" onClick={() => onChange(daysAgo(7), today)}>7 dias</Button>
-      <Button variant="outline" size="sm" onClick={() => onChange(daysAgo(30), today)}>30 dias</Button>
-      <Button variant="outline" size="sm" onClick={() => onChange(daysAgo(90), today)}>90 dias</Button>
-      <Button variant="outline" size="sm" onClick={() => onChange(undefined, undefined)}>Todos</Button>
+      <Button variant="outline" size="sm" aria-pressed={isPreset(7)} className={presetClass(isPreset(7))} onClick={() => onChange(daysAgo(7), today)}>7 dias</Button>
+      <Button variant="outline" size="sm" aria-pressed={isPreset(30)} className={presetClass(isPreset(30))} onClick={() => onChange(daysAgo(30), today)}>30 dias</Button>
+      <Button variant="outline" size="sm" aria-pressed={isPreset(90)} className={presetClass(isPreset(90))} onClick={() => onChange(daysAgo(90), today)}>90 dias</Button>
+      <Button variant="outline" size="sm" aria-pressed={isAll} className={presetClass(isAll)} onClick={() => onChange(undefined, undefined)}>Todos</Button>
     </div>
   );
 }
