@@ -1,11 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ExternalLink, LogOut, ShieldCheck, Smartphone } from "lucide-react";
+import { Bell, ExternalLink, History, LogOut, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { InstallAppButton } from "@/components/install-app-button";
 import { sair, verificarAcesso } from "@/lib/auth.functions";
+import {
+  limparRegistrosLogin,
+  lerRegistrosLogin,
+  type RegistroLogin,
+} from "@/lib/login-log";
 
 export const Route = createFileRoute("/admin/configuracoes")({
   head: () => ({ meta: [{ title: "Configurações | Pontello Du Vin" }] }),
@@ -42,9 +47,11 @@ function Configuracoes() {
   const queryClient = useQueryClient();
   const acesso = useQuery({ queryKey: ["acesso"], queryFn: () => verificarFn() });
   const [somSino, setSomSino] = useState(true);
+  const [registros, setRegistros] = useState<RegistroLogin[]>([]);
 
   useEffect(() => {
     setSomSino(localStorage.getItem(SINO_SOM_KEY) !== "off");
+    setRegistros(lerRegistrosLogin());
   }, []);
 
   const alternarSom = (ligado: boolean) => {
@@ -90,6 +97,69 @@ function Configuracoes() {
         >
           <LogOut className="h-4 w-4" /> Sair do ERP neste aparelho
         </button>
+      </Cartao>
+
+      <Cartao icon={History} titulo="Relatório de login de acesso">
+        <p>
+          Acessos registrados neste aparelho:{" "}
+          <strong className="text-foreground">{registros.length}</strong>
+          {registros.length > 0 && (
+            <>
+              {" "}· último em{" "}
+              <strong className="text-foreground">
+                {new Date(registros[0].quando).toLocaleString("pt-BR")}
+              </strong>
+            </>
+          )}
+        </p>
+        {registros.length === 0 ? (
+          <p>Nenhum login registrado ainda neste aparelho. Os próximos acessos aparecem aqui.</p>
+        ) : (
+          <>
+            <div className="overflow-x-auto rounded-xl border">
+              <table className="w-full min-w-[420px] text-left text-sm">
+                <thead className="bg-muted/60 text-xs uppercase tracking-wide">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">Data e hora</th>
+                    <th className="px-3 py-2 font-medium">Resultado</th>
+                    <th className="px-3 py-2 font-medium">Aparelho</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {registros.map((r, i) => (
+                    <tr key={`${r.quando}-${i}`} className="border-t">
+                      <td className="whitespace-nowrap px-3 py-2">
+                        {new Date(r.quando).toLocaleString("pt-BR")}
+                      </td>
+                      <td className="px-3 py-2">
+                        {r.sucesso ? (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                            Entrou
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">
+                            Senha errada
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">{r.aparelho}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                limparRegistrosLogin();
+                setRegistros([]);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/50"
+            >
+              <Trash2 className="h-4 w-4" /> Limpar relatório
+            </button>
+          </>
+        )}
       </Cartao>
 
       <Cartao icon={Bell} titulo="Notificações">

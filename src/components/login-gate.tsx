@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import { logoPontelloPB } from "@/assets/logo";
 import { entrar, verificarAcesso } from "@/lib/auth.functions";
+import { registrarLogin } from "@/lib/login-log";
 
 // Portão de acesso do ERP: sem login, nenhuma tela administrativa é
 // renderizada e o servidor também recusa entregar os dados da loja.
@@ -36,6 +37,7 @@ export function LoginGate({ children }: { children: ReactNode }) {
     setErro("");
     try {
       const r = await entrarFn({ data: { senha } });
+      registrarLogin(r.ok);
       if (r.ok) {
         setSenha("");
         await queryClient.invalidateQueries({ queryKey: ["acesso"] });
