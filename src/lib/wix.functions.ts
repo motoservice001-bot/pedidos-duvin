@@ -393,8 +393,16 @@ async function fetchOrderPaymentMethod(
       .map((n: string) => formatPaymentMethod(n));
     const unique = Array.from(new Set(names));
     if (!unique.length) return undefined;
-    const brand = payments.find((p) => p.regularPaymentDetails?.creditCardDetails?.brand)
+    let brand = payments.find((p) => p.regularPaymentDetails?.creditCardDetails?.brand)
       ?.regularPaymentDetails?.creditCardDetails?.brand;
+    if (!brand && /cart|card/i.test(unique.join(" "))) {
+      const txId = payments.find((p) => p.regularPaymentDetails?.gatewayTransactionId)
+        ?.regularPaymentDetails?.gatewayTransactionId;
+      if (txId) {
+        const details = await fetchCashierTransaction(siteId, txId);
+        brand = details?.brand;
+      }
+    }
     let pix: { bank?: string; installments?: number; feePct?: number; feeValue?: number } = {};
     if (/pix/i.test(unique.join(" "))) {
       const txId = payments.find((p) => p.regularPaymentDetails?.gatewayTransactionId)
