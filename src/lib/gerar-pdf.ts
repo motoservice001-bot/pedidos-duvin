@@ -22,7 +22,7 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
     const kids = Array.from(node.children).filter(
       (c): c is HTMLElement => c instanceof HTMLElement && c.offsetHeight > 0,
     );
-    if (node.offsetHeight <= maxBlockPx || kids.length <= 1) {
+    if (node.offsetHeight <= maxBlockPx || kids.length === 0) {
       blocks.push(node);
       return;
     }
@@ -32,7 +32,7 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
 
   let y = margin;
   for (const block of blocks) {
-    const canvas = await html2canvas(block, { scale: 2, backgroundColor: "#ffffff" });
+    const canvas = await html2canvas(block, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
     const imgW = usableW;
     const imgH = (canvas.height * imgW) / canvas.width;
     if (imgH > usableH) {
@@ -60,7 +60,7 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
       y = margin;
     }
     pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, y, imgW, imgH);
-    y += imgH + 4;
+    y += imgH + (block.tagName === "TR" ? 0 : 4);
   }
   pdf.save(nomeArquivo);
 }
