@@ -39,7 +39,6 @@ export function BellAlert() {
   const q = useQuery({
     queryKey: ["inbox"],
     queryFn: () => convFn(),
-    refetchInterval: 30000,
   });
   const naoLidas = (q.data?.conversations ?? []).filter((c) => c.unread).length;
   const anterior = useRef<number | null>(null);
