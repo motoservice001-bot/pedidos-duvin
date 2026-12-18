@@ -72,7 +72,7 @@ function DashboardPage() {
             <div>
               <h1 className="font-serif text-2xl tracking-tight">Dashboard</h1>
               <p className="text-sm text-muted-foreground">
-                Gráfico de vendas dos pedidos da loja
+                Gráfico de vendas dos pedidos da loja no Wix.
               </p>
             </div>
           </div>
@@ -87,29 +87,9 @@ function DashboardPage() {
               onClick={async () => {
                 const el = document.getElementById("relatorio-vendas");
                 if (!el) return;
-                const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-                  import("html2canvas-pro"),
-                  import("jspdf"),
-                ]);
-                const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
-                const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-                const pageW = pdf.internal.pageSize.getWidth();
-                const pageH = pdf.internal.pageSize.getHeight();
-                const imgW = pageW - 20;
-                const imgH = (canvas.height * imgW) / canvas.width;
-                const img = canvas.toDataURL("image/png");
-                let y = 10;
-                let remaining = imgH;
-                pdf.addImage(img, "PNG", 10, y, imgW, imgH);
-                remaining -= pageH - 20;
-                while (remaining > 0) {
-                  y -= pageH - 20;
-                  pdf.addPage();
-                  pdf.addImage(img, "PNG", 10, y, imgW, imgH);
-                  remaining -= pageH - 20;
-                }
+                const { gerarPdfDoElemento } = await import("@/lib/gerar-pdf");
                 const hoje = new Date().toLocaleDateString("pt-BR").replaceAll("/", "-");
-                pdf.save(`Vendas ${hoje}.pdf`);
+                await gerarPdfDoElemento(el, `Vendas ${hoje}.pdf`);
               }}
               className="inline-flex items-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-medium hover:bg-gold/20"
             >
