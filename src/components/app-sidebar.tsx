@@ -191,7 +191,7 @@ export function AppSidebar() {
                 rel="noopener noreferrer"
               >
                 <ExternalLink />
-                <span>pontelloduvin.com.br</span>
+                <span>Voltar ao site</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
