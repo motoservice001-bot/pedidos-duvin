@@ -2,7 +2,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { FileDown, LogOut } from "lucide-react";
 import { z } from "zod";
 
-import { logoPontelloPB } from "@/assets/logo";
+import { logoPontello } from "@/assets/logo";
 import { AppSidebar } from "@/components/app-sidebar";
 import { BellAlert } from "@/components/bell-alert";
 import { LoginGate } from "@/components/login-gate";
@@ -64,12 +64,12 @@ function AdminLayout() {
     <SidebarProvider className="admin-shell" open={sidebarAberto} onOpenChange={setSidebarAberto} style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-[4.5rem] items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
+        <header className="relative sticky top-0 z-30 flex h-20 items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
           <SidebarTrigger className="-ml-1 h-12 w-12 shrink-0 text-white hover:bg-white/10 hover:text-gold [&_svg]:h-8 [&_svg]:w-8" />
           <img
-            src={logoPontelloPB}
+            src={logoPontello}
             alt="Pontello Du Vin"
-            className="h-14 w-14 shrink-0 rounded-full border border-gold/60 object-cover"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[4.5rem] w-[4.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/60 object-cover"
           />
           <div className="mr-auto" />
           <BellAlert />
