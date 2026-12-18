@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import {
   ArrowRight,
   BarChart3,
@@ -15,6 +15,10 @@ import { InstallAppButton } from "@/components/install-app-button";
 import { logoPontello as logo } from "@/assets/logo";
 
 export const Route = createFileRoute("/")({
+  // A página sempre abre no Dashboard (após o login, se necessário).
+  beforeLoad: () => {
+    throw redirect({ to: "/admin/dashboard" });
+  },
   head: () => ({
     meta: [
       { title: "ERP | Loja Pontello Du Vin" },

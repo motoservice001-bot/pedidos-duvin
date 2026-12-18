@@ -2,7 +2,7 @@
   "name": "ERP Pontello Du Vin",
   "short_name": "Pontello Du Vin",
   "description": "ERP da Loja Pontello Du Vin: pedidos, vendas, pagamentos, relatórios e financeiro.",
-  "start_url": "/",
+  "start_url": "/admin/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
