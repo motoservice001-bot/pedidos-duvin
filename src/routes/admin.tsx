@@ -2,6 +2,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { FileDown, LogOut } from "lucide-react";
 import { z } from "zod";
 
+import { logoPontelloPB } from "@/assets/logo";
 import { AppSidebar } from "@/components/app-sidebar";
 import { BellAlert } from "@/components/bell-alert";
 import { LoginGate } from "@/components/login-gate";
@@ -60,25 +61,35 @@ function AdminLayout() {
     <SidebarProvider className="admin-shell">
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border bg-background/90 px-3 backdrop-blur print:hidden">
-          <SidebarTrigger className="-ml-1" />
-          <span className="mr-auto text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Área administrativa
-          </span>
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
+          <SidebarTrigger className="-ml-1 text-white/80 hover:bg-white/10 hover:text-gold" />
+          <img
+            src={logoPontelloPB}
+            alt="Pontello Du Vin"
+            className="h-11 w-11 shrink-0 rounded-full border border-gold/60 object-cover"
+          />
+          <div className="mr-auto min-w-0 leading-tight">
+            <p className="truncate font-serif text-lg font-semibold tracking-wide">
+              Pontello Du Vin <span className="text-gold">· ERP</span>
+            </p>
+            <p className="truncate text-[10px] uppercase tracking-[0.28em] text-white/55">
+              Área administrativa — {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
+            </p>
+          </div>
           <BellAlert />
           <button
             type="button"
             onClick={gerarPdf}
-            className="inline-flex items-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm font-medium hover:bg-gold/20"
+            className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground shadow transition hover:bg-gold/90"
           >
-            <FileDown className="h-4 w-4 text-gold" />
+            <FileDown className="h-4 w-4" />
             Gerar PDF
           </button>
           <button
             type="button"
             onClick={sairDoApp}
             title="Sair do ERP"
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted/50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-2 text-sm text-white/85 transition hover:border-gold/60 hover:text-gold"
           >
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">Sair</span>
