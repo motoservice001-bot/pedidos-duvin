@@ -697,33 +697,6 @@ export interface SalesReport {
   payments: { date: string; name: string; total: number; status: string; method: string; orderId: string }[];
 }
 
-async function fetchOrderPaymentMethod(siteId: string, orderId: string): Promise<string> {
-  try {
-    const res = await wixFetch(`/ecom/v1/payments/orders/${encodeURIComponent(orderId)}`, {
-      method: "GET",
-      siteId,
-    });
-    const payments = res.orderTransactions?.payments ?? [];
-    const methods = payments
-      .map((p: any) => {
-        const r = p.regularPaymentDetails;
-        if (!r) return p.giftcardPaymentDetails ? "Gift Card" : "";
-        const name =
-          r.paymentMethodName?.buyerLanguageName ??
-          r.paymentMethodName?.siteLanguageName ??
-          r.paymentMethod ??
-          "";
-        const brand = r.creditCardDetails?.brand;
-        const formatted = formatPaymentMethod(name);
-        return brand && formatted !== "—" ? `${formatted} (${brand})` : formatted;
-      })
-      .filter((m: string) => m && m !== "—");
-    return [...new Set(methods)].join(" + ") || "—";
-  } catch {
-    return "—";
-  }
-}
-
 export const getSalesReport = createServerFn({ method: "GET" })
   .inputValidator((d) => rangeSchema.parse(d))
   .handler(async ({ data }) => {
@@ -791,7 +764,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
       for (let i = 0; i < missing.length; i += 10) {
         await Promise.all(
           missing.slice(i, i + 10).map(async (p) => {
-            p.method = await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId);
+            p.method = (await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId)) ?? "—";
           }),
         );
       }
