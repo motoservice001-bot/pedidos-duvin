@@ -48,6 +48,22 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(9);
     pdf.text("ERP — Dados da Loja Pontello Duvin", margin + 20, 16.5);
+    // Data de emissão no lado direito do cabeçalho.
+    const emissao = new Date().toLocaleString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    pdf.setTextColor(70, 70, 70);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.text("Data de emissão", pageW - margin, 11, { align: "right" });
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.text(emissao, pageW - margin, 16.5, { align: "right" });
     pdf.setTextColor(0, 0, 0);
   };
   const topo = 26;
