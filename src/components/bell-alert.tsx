@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { Bell, BellOff } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
@@ -48,7 +48,18 @@ export function BellAlert() {
     anterior.current = naoLidas;
   }, [naoLidas]);
 
-  if (naoLidas === 0) return null;
+  if (naoLidas === 0) {
+    return (
+      <Link
+        to="/admin/inbox"
+        title="Nenhuma mensagem nova — abrir Inbox"
+        className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted/50"
+      >
+        <BellOff className="h-5 w-5" />
+        <span className="hidden sm:inline">sem mensagens novas</span>
+      </Link>
+    );
+  }
 
   return (
     <Link
