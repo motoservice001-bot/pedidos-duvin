@@ -1,23 +1,23 @@
 {
-  "name": "Pedidos DuVin",
-  "short_name": "DuVin",
-  "description": "Painel administrativo para consultar pedidos recentes e clientes da loja Du Vin.",
+  "name": "ERP Pontello Du Vin",
+  "short_name": "Pontello Du Vin",
+  "description": "ERP da Loja Pontello Du Vin: pedidos, vendas, pagamentos, relatórios e financeiro.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1a1a1a",
-  "theme_color": "#1a1a1a",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
   "icons": [
     {
-      "src": "/pwa-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "/icon-pb.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/pwa-icon-512.png",
-      "sizes": "512x512",
+      "src": "/pwa-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },

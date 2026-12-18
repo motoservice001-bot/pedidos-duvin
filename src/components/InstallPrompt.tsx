@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { logoPontelloPB } from "@/assets/logo";
+
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -71,19 +73,19 @@ export function InstallPrompt() {
   return (
     <div
       role="dialog"
-      aria-label="Instalar Pedidos DuVin"
+      aria-label="Baixar o APP — Pontello Du Vin"
       className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-[#B8860B]/30 bg-[#1a1a1a] p-4 text-white shadow-2xl sm:inset-x-auto sm:right-4"
     >
       <div className="flex items-start gap-3">
         <img
-          src="/pwa-icon-192.png"
+          src={logoPontelloPB}
           alt=""
           width={40}
           height={40}
           className="h-10 w-10 rounded-md"
         />
         <div className="flex-1">
-          <p className="text-sm font-semibold text-[#B8860B]">Instalar Pedidos DuVin</p>
+          <p className="text-sm font-semibold text-[#B8860B]">Baixar o APP — Pontello Du Vin</p>
           {showIos ? (
             <p className="mt-1 text-xs text-white/80">
               Toque em <span aria-label="Compartilhar">Compartilhar</span> no Safari e depois em

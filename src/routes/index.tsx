@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import heroSite from "@/assets/hero-site.jpg";
+import { InstallAppButton } from "@/components/install-app-button";
 import { logoPontello as logo } from "@/assets/logo";
 
 export const Route = createFileRoute("/")({
@@ -93,6 +94,9 @@ function Index() {
             Entrar na área administrativa
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
+          <div className="mt-4">
+            <InstallAppButton />
+          </div>
 
           <div className="mt-14 grid w-full max-w-4xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
             {modulos.map((m) => (
