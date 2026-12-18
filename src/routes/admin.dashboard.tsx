@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, Printer } from "lucide-react";
 import { z } from "zod";
 import {
   Bar,
@@ -76,11 +76,21 @@ function DashboardPage() {
               </p>
             </div>
           </div>
-          <RangeFilter
-            from={from}
-            to={to}
-            onChange={(f, t) => navigate({ search: { from: f, to: t }, replace: true })}
-          />
+          <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
+            <RangeFilter
+              from={from}
+              to={to}
+              onChange={(f, t) => navigate({ search: { from: f, to: t }, replace: true })}
+            />
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-medium hover:bg-gold/20"
+            >
+              <Printer className="h-4 w-4 text-gold" />
+              Imprimir relatório de vendas
+            </button>
+          </div>
         </div>
       </header>
 
@@ -130,6 +140,55 @@ function DashboardPage() {
                       <Bar dataKey="faturamento" fill="var(--gold)" shape={<Bar3D />} />
                     </BarChart>
                   </ResponsiveContainer>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Relatório de vendas</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Pontello Duvin · {from || "início"} a {to || "hoje"} · Faturamento{" "}
+                  {formatBRL(r.revenue)} · {r.ordersCount} pedidos · Ticket médio{" "}
+                  {formatBRL(r.avgTicket)}
+                </p>
+              </CardHeader>
+              <CardContent>
+                {chartData.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Sem vendas no período.</p>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-left text-muted-foreground">
+                        <th className="py-2 pr-4 font-medium">Dia</th>
+                        <th className="py-2 pr-4 font-medium">Clientes</th>
+                        <th className="py-2 pr-4 text-right font-medium">Pedidos</th>
+                        <th className="py-2 text-right font-medium">Faturamento</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {chartData.map((d) => (
+                        <tr key={d.dia} className="border-b align-top last:border-0">
+                          <td className="py-2 pr-4 whitespace-nowrap">{d.dia}</td>
+                          <td className="py-2 pr-4">
+                            {d.clientes.map((c, i) => (
+                              <div key={i} className="flex justify-between gap-4">
+                                <span>{c.name}</span>
+                                <span className="text-muted-foreground">{formatBRL(c.total)}</span>
+                              </div>
+                            ))}
+                          </td>
+                          <td className="py-2 pr-4 text-right">{d.pedidos}</td>
+                          <td className="py-2 text-right font-medium">{formatBRL(d.faturamento)}</td>
+                        </tr>
+                      ))}
+                      <tr className="font-medium">
+                        <td className="py-2 pr-4" colSpan={2}>Total do período</td>
+                        <td className="py-2 pr-4 text-right">{r.ordersCount}</td>
+                        <td className="py-2 text-right">{formatBRL(r.revenue)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 )}
               </CardContent>
             </Card>
