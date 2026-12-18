@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FileBarChart, Loader2 } from "lucide-react";
 import { z } from "zod";
 
+import { PaymentMethodIcons } from "@/components/payment-icons";
 import { Kpi, RangeFilter, formatBRL, toIsoEnd, toIsoStart } from "@/components/range-filter";
 import { getMarketingData, getSalesReport, type SalesReport } from "@/lib/wix.functions";
 
@@ -135,9 +136,12 @@ function conteudo(tipo: string, r: SalesReport, m: any) {
             ...lista.map((p) => [
               dataBR(p.date),
               p.name,
-              [p.method, p.brand, p.bank ? `(${p.bank})` : "", p.installments ? `${p.installments}x` : ""]
-                .filter(Boolean)
-                .join(" ") || "—",
+              <span className="inline-flex items-center gap-2">
+                <PaymentMethodIcons method={p.method} brand={p.brand} />
+                {[p.method, p.bank ? `(${p.bank})` : "", p.installments ? `${p.installments}x` : ""]
+                  .filter(Boolean)
+                  .join(" ") || "—"}
+              </span>,
               SITUACAO[p.status] ?? p.status,
               formatBRL(p.total),
             ]),
@@ -147,11 +151,11 @@ function conteudo(tipo: string, r: SalesReport, m: any) {
       );
     }
     case "formas-pagamento": {
-      const grupos = new Map<string, { qtd: number; total: number; taxas: number }>();
+      const grupos = new Map<string, { qtd: number; total: number; taxas: number; method: string; brand?: string }>();
       for (const p of r.payments) {
         if (p.status === "CANCELED") continue;
         const chave = [p.method || "Não informada", p.brand].filter(Boolean).join(" · ");
-        const g = grupos.get(chave) ?? { qtd: 0, total: 0, taxas: 0 };
+        const g = grupos.get(chave) ?? { qtd: 0, total: 0, taxas: 0, method: p.method, brand: p.brand };
         g.qtd++;
         g.total += p.total;
         g.taxas += p.feeValue ?? 0;
@@ -162,7 +166,10 @@ function conteudo(tipo: string, r: SalesReport, m: any) {
         <Tabela
           cabecalhos={["Forma de pagamento", "Vendas", "Total", "Taxas estimadas", "Líquido estimado"]}
           linhas={lista.map(([forma, g]) => [
-            forma,
+            <span className="inline-flex items-center gap-2">
+              <PaymentMethodIcons method={g.method} brand={g.brand} />
+              {forma}
+            </span>,
             g.qtd,
             formatBRL(g.total),
             g.taxas ? formatBRL(g.taxas) : "—",
