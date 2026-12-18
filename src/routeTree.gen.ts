@@ -16,6 +16,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnaliseRouteImport } from './routes/admin.analise'
 import { Route as AdminCanaisRouteImport } from './routes/admin.canais'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
+import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminResumoRouteImport } from './routes/admin.resumo'
@@ -57,6 +58,11 @@ const AdminCanaisRoute = AdminCanaisRouteImport.update({
 const AdminClientesRoute = AdminClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminInboxRoute = AdminInboxRouteImport.update({
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/admin/analise': typeof AdminAnaliseRoute
   '/admin/canais': typeof AdminCanaisRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/resumo': typeof AdminResumoRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
+    | '/admin/dashboard'
     | '/admin/inbox'
     | '/admin/marketing'
     | '/admin/resumo'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
+    | '/admin/dashboard'
     | '/admin/inbox'
     | '/admin/marketing'
     | '/admin/resumo'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/admin/analise'
     | '/admin/canais'
     | '/admin/clientes'
+    | '/admin/dashboard'
     | '/admin/inbox'
     | '/admin/marketing'
     | '/admin/resumo'
@@ -250,6 +262,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/admin/clientes'
       preLoaderRoute: typeof AdminClientesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/inbox': {
@@ -321,6 +340,7 @@ interface AdminRouteChildren {
   AdminAnaliseRoute: typeof AdminAnaliseRoute
   AdminCanaisRoute: typeof AdminCanaisRoute
   AdminClientesRoute: typeof AdminClientesRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
   AdminInboxRoute: typeof AdminInboxRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminResumoRoute: typeof AdminResumoRoute
@@ -333,6 +353,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnaliseRoute: AdminAnaliseRoute,
   AdminCanaisRoute: AdminCanaisRoute,
   AdminClientesRoute: AdminClientesRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
   AdminInboxRoute: AdminInboxRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminResumoRoute: AdminResumoRoute,

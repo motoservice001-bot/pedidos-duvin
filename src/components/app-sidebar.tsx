@@ -32,6 +32,7 @@ type SubItem = { title: string; url: string; hash?: string };
 type NavItem = { title: string; url: string; icon: typeof LayoutDashboard; subItems?: SubItem[] };
 
 const navItems: NavItem[] = [
+  { title: "Dashboard", url: "/admin/dashboard", icon: LineChart },
   {
     title: "Painel de Pedidos",
     url: "/admin",
@@ -82,7 +83,7 @@ const navItems: NavItem[] = [
   { title: "Inbox - Msg de clientes", url: "/admin/inbox", icon: Inbox },
 ];
 
-const sectionRoots = ["/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox"];
+const sectionRoots = ["/admin/dashboard", "/admin/marketing", "/admin/vendas", "/admin/clientes", "/admin/analise", "/admin/inbox"];
 
 function isActive(currentPath: string, url: string) {
   if (url === "/admin") {
