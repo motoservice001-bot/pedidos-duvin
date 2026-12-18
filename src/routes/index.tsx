@@ -40,7 +40,7 @@ function Index() {
           loja
         </p>
         <Link
-          to="/admin"
+          to="/admin/dashboard"
           className="mt-8 inline-flex items-center justify-center rounded-md bg-gold px-6 py-2.5 text-sm font-medium tracking-wide text-gold-foreground shadow-lg transition-colors hover:bg-gold/90"
         >
           Entrar Área Administrativa do site
