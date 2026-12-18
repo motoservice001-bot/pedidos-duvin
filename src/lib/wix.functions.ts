@@ -763,12 +763,14 @@ export const getSalesReport = createServerFn({ method: "GET" })
       r.topCustomers = [...customers.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
       r.byPaymentStatus = [...statuses.entries()].map(([status, count]) => ({ status, count }));
       r.payments.sort((a, b) => b.date.localeCompare(a.date));
-      const missing = r.payments.filter((p) => (!p.method || p.method === "—") && p.orderId);
+      const missing = r.payments.filter(
+        (p) => p.orderId && (!p.method || p.method === "—" || /cart|card/i.test(p.method)),
+      );
       for (let i = 0; i < missing.length; i += 10) {
         await Promise.all(
           missing.slice(i, i + 10).map(async (p) => {
             const found = await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId);
-            p.method = found?.method ?? "—";
+            if (found?.method) p.method = found.method;
             p.brand = found?.brand;
           }),
         );
