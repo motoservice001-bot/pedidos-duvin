@@ -336,10 +336,34 @@ function mapOrder(o: any): WixOrderSummary {
 
 
 
+async function fetchPixBank(siteId: string, transactionId: string): Promise<string | undefined> {
+  try {
+    const res = await wixFetch(
+      `/payments/api/merchant/v2/transactions/${encodeURIComponent(transactionId)}`,
+      { method: "GET", siteId },
+    );
+    const tx = res.transaction ?? res;
+    const found: string[] = [];
+    const walk = (v: any, key = "") => {
+      if (!v || typeof v !== "object") {
+        if (typeof v === "string" && v.trim() && /(bank|banco|institution|psp|issuer)/i.test(key))
+          found.push(v.trim());
+        return;
+      }
+      for (const [k, val] of Object.entries(v)) walk(val, k);
+    };
+    walk(tx.paymentMethodData ?? {});
+    walk(tx.payerInfo ?? {});
+    return found[0];
+  } catch {
+    return undefined;
+  }
+}
+
 async function fetchOrderPaymentMethod(
   siteId: string,
   orderId: string,
-): Promise<{ method: string; brand?: string } | undefined> {
+): Promise<{ method: string; brand?: string; bank?: string } | undefined> {
   try {
     const res = await wixFetch(`/ecom/v1/payments/orders/${encodeURIComponent(orderId)}`, {
       method: "GET",
@@ -362,7 +386,13 @@ async function fetchOrderPaymentMethod(
     if (!unique.length) return undefined;
     const brand = payments.find((p) => p.regularPaymentDetails?.creditCardDetails?.brand)
       ?.regularPaymentDetails?.creditCardDetails?.brand;
-    return { method: unique.join(" + "), brand };
+    let bank: string | undefined;
+    if (/pix/i.test(unique.join(" "))) {
+      const txId = payments.find((p) => p.regularPaymentDetails?.gatewayTransactionId)
+        ?.regularPaymentDetails?.gatewayTransactionId;
+      if (txId) bank = await fetchPixBank(siteId, txId);
+    }
+    return { method: unique.join(" + "), brand, bank };
   } catch {
     return undefined;
   }
@@ -697,7 +727,7 @@ export interface SalesReport {
   topProducts: { name: string; quantity: number; revenue: number }[];
   topCustomers: { name: string; email: string; orders: number; revenue: number }[];
   byPaymentStatus: { status: string; count: number }[];
-  payments: { date: string; name: string; total: number; status: string; method: string; orderId: string; brand?: string }[];
+  payments: { date: string; name: string; total: number; status: string; method: string; orderId: string; brand?: string; bank?: string }[];
 }
 
 export const getSalesReport = createServerFn({ method: "GET" })
@@ -764,7 +794,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
       r.byPaymentStatus = [...statuses.entries()].map(([status, count]) => ({ status, count }));
       r.payments.sort((a, b) => b.date.localeCompare(a.date));
       const missing = r.payments.filter(
-        (p) => p.orderId && (!p.method || p.method === "—" || /cart|card/i.test(p.method)),
+        (p) => p.orderId && (!p.method || p.method === "—" || /cart|card|pix/i.test(p.method)),
       );
       for (let i = 0; i < missing.length; i += 10) {
         await Promise.all(
@@ -772,6 +802,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
             const found = await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId);
             if (found?.method) p.method = found.method;
             p.brand = found?.brand;
+            p.bank = found?.bank;
           }),
         );
       }
