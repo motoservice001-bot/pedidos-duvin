@@ -125,7 +125,7 @@ export function AppSidebar() {
   const currentPath = useRouterState({
     select: (router) => router.location.pathname,
   });
-  const { setOpen, isMobile, toggleSidebar, open } = useSidebar();
+  const { setOpen, setOpenMobile, isMobile, toggleSidebar, open } = useSidebar();
 
   return (
     <Sidebar
@@ -174,7 +174,7 @@ export function AppSidebar() {
                         tooltip={item.title}
                         className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold"
                       >
-                        <Link to={item.url} onClick={() => { if (!isMobile) setOpen(false); }}>
+                        <Link to={item.url} onClick={() => { if (isMobile) setOpenMobile(false); else setOpen(false); }}>
                           <item.icon />
                           <span>{item.title}</span>
                         </Link>
@@ -206,7 +206,7 @@ export function AppSidebar() {
                           {item.subItems.map((sub) => (
                             <SidebarMenuSubItem key={`${sub.url}#${sub.hash ?? ""}`}>
                               <SidebarMenuSubButton asChild>
-                                <Link to={sub.url} hash={sub.hash} onClick={() => { if (!isMobile) setOpen(false); }}>
+                                <Link to={sub.url} hash={sub.hash} onClick={() => { if (isMobile) setOpenMobile(false); else setOpen(false); }}>
                                   <span>{sub.title}</span>
                                 </Link>
                               </SidebarMenuSubButton>

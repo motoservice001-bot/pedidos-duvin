@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { FileDown, LogOut } from "lucide-react";
+import { FileDown, LogOut, Menu } from "lucide-react";
 import { z } from "zod";
 
 import { logoPontello } from "@/assets/logo";
@@ -14,7 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 const searchSchema = z.object({
@@ -65,7 +65,7 @@ function AdminLayout() {
       <AppSidebar />
       <SidebarInset>
         <header className="relative sticky top-0 z-30 flex h-20 items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
-          <SidebarTrigger className="-ml-1 h-12 w-12 shrink-0 text-white hover:bg-white/10 hover:text-gold [&_svg]:h-8 [&_svg]:w-8" />
+          <BotaoMenu />
           <img
             src={logoPontello}
             alt="Pontello Du Vin"
@@ -107,4 +107,19 @@ async function gerarPdf() {
   const pagina = (document.title.split("|")[0] ?? "Relatorio").trim() || "Relatorio";
   const hoje = new Date().toLocaleDateString("pt-BR").replaceAll("/", "-");
   await gerarPdfDoElemento(el, `${pagina} ${hoje}.pdf`);
+}
+
+function BotaoMenu() {
+  const { toggleSidebar } = useSidebar();
+  return (
+    <button
+      type="button"
+      onClick={toggleSidebar}
+      aria-label="Abrir ou fechar o menu"
+      title="Menu"
+      className="-ml-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white transition hover:bg-white/10 hover:text-gold"
+    >
+      <Menu className="h-8 w-8" />
+    </button>
+  );
 }
