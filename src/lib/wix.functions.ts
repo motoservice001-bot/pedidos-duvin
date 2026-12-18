@@ -339,7 +339,7 @@ function mapOrder(o: any): WixOrderSummary {
 async function fetchOrderPaymentMethod(
   siteId: string,
   orderId: string,
-): Promise<string | undefined> {
+): Promise<{ method: string; brand?: string } | undefined> {
   try {
     const res = await wixFetch(`/ecom/v1/payments/orders/${encodeURIComponent(orderId)}`, {
       method: "GET",
@@ -359,7 +359,10 @@ async function fetchOrderPaymentMethod(
       .filter(Boolean)
       .map((n: string) => formatPaymentMethod(n));
     const unique = Array.from(new Set(names));
-    return unique.length ? unique.join(" + ") : undefined;
+    if (!unique.length) return undefined;
+    const brand = payments.find((p) => p.regularPaymentDetails?.creditCardDetails?.brand)
+      ?.regularPaymentDetails?.creditCardDetails?.brand;
+    return { method: unique.join(" + "), brand };
   } catch {
     return undefined;
   }
@@ -372,8 +375,8 @@ async function enrichPaymentMethods(siteId: string, orders: WixOrderSummary[]) {
       const o = queue.shift();
       if (!o) break;
       if (o.payment.paymentMethod && o.payment.paymentMethod !== "—") continue;
-      const method = await fetchOrderPaymentMethod(siteId, o.id);
-      if (method) o.payment.paymentMethod = method;
+      const found = await fetchOrderPaymentMethod(siteId, o.id);
+      if (found) o.payment.paymentMethod = found.method;
     }
   });
   await Promise.all(workers);
@@ -694,7 +697,7 @@ export interface SalesReport {
   topProducts: { name: string; quantity: number; revenue: number }[];
   topCustomers: { name: string; email: string; orders: number; revenue: number }[];
   byPaymentStatus: { status: string; count: number }[];
-  payments: { date: string; name: string; total: number; status: string; method: string; orderId: string }[];
+  payments: { date: string; name: string; total: number; status: string; method: string; orderId: string; brand?: string }[];
 }
 
 export const getSalesReport = createServerFn({ method: "GET" })
@@ -764,7 +767,9 @@ export const getSalesReport = createServerFn({ method: "GET" })
       for (let i = 0; i < missing.length; i += 10) {
         await Promise.all(
           missing.slice(i, i + 10).map(async (p) => {
-            p.method = (await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId)) ?? "—";
+            const found = await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId);
+            p.method = found?.method ?? "—";
+            p.brand = found?.brand;
           }),
         );
       }

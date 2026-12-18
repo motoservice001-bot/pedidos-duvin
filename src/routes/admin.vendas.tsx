@@ -143,7 +143,7 @@ function VendasPage() {
                           <tr key={i} className={`border-t ${pendente ? "bg-destructive/10" : ""}`}>
                             <td className="py-1.5 pr-4 whitespace-nowrap">{p.date ? new Date(p.date).toLocaleDateString("pt-BR") : "—"}</td>
                             <td className="pr-4">{p.name}</td>
-                            <td className="pr-4">{p.method || "—"}</td>
+                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{p.method || "—"}</span></td>
                             <td className="pr-4">
                               {pendente ? (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">⚠ Pendente · {statusLabel[p.status] ?? p.status}</span>
@@ -164,5 +164,40 @@ function VendasPage() {
         )}
       </main>
     </div>
+  );
+}
+
+const brandIcons: Record<string, { slug: string; label: string }> = {
+  visa: { slug: "visa", label: "Visa" },
+  mastercard: { slug: "mastercard", label: "Mastercard" },
+  master: { slug: "mastercard", label: "Mastercard" },
+  amex: { slug: "americanexpress", label: "Amex" },
+  americanexpress: { slug: "americanexpress", label: "Amex" },
+  elo: { slug: "elo", label: "Elo" },
+  hipercard: { slug: "hipercard", label: "Hipercard" },
+  diners: { slug: "dinersclub", label: "Diners" },
+  dinersclub: { slug: "dinersclub", label: "Diners" },
+  discover: { slug: "discover", label: "Discover" },
+  jcb: { slug: "jcb", label: "JCB" },
+};
+
+function BrandIcon({ brand }: { brand: string }) {
+  const key = brand.toLowerCase().replace(/[^a-z]/g, "");
+  const icon = brandIcons[key];
+  if (!icon) {
+    return (
+      <span className="inline-flex h-5 items-center rounded border bg-white px-1 text-[10px] font-semibold text-neutral-700">
+        {brand}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={`https://cdn.simpleicons.org/${icon.slug}`}
+      alt={icon.label}
+      title={icon.label}
+      className="h-5 w-auto rounded border bg-white px-1 py-0.5"
+      loading="lazy"
+    />
   );
 }
