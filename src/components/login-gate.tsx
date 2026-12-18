@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Lock } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { logoPontelloPB } from "@/assets/logo";
@@ -16,6 +16,7 @@ export function LoginGate({ children }: { children: ReactNode }) {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   if (acesso.isLoading) {
     return (
@@ -66,16 +67,27 @@ export function LoginGate({ children }: { children: ReactNode }) {
             <label htmlFor="senha-erp" className="block text-xs uppercase tracking-[0.18em] text-white/60">
               Senha de acesso
             </label>
+            <div className="relative">
             <input
               id="senha-erp"
-              type="password"
+              type={mostrarSenha ? "text" : "password"}
               autoComplete="current-password"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
-              className="w-full rounded-xl border border-white/20 bg-black/40 px-4 py-3 text-base text-white outline-none placeholder:text-white/35 focus:border-gold"
+              className="w-full rounded-xl border border-white/20 bg-black/40 px-4 py-3 pr-12 text-base text-white outline-none placeholder:text-white/35 focus:border-gold"
               placeholder="Digite a senha"
               required
             />
+            <button
+              type="button"
+              onClick={() => setMostrarSenha((v) => !v)}
+              aria-label={mostrarSenha ? "Ocultar senha" : "Ver senha digitada"}
+              title={mostrarSenha ? "Ocultar senha" : "Ver senha digitada"}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-gold"
+            >
+              {mostrarSenha ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
+            </div>
             {erro && <p className="text-sm text-red-300">{erro}</p>}
             <button
               type="submit"
