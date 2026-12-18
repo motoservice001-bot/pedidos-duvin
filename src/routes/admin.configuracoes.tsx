@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ExternalLink, KeyRound, LogOut, ShieldCheck, Smartphone } from "lucide-react";
+import { Bell, ExternalLink, LogOut, ShieldCheck, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { InstallAppButton } from "@/components/install-app-button";
@@ -82,14 +82,6 @@ function Configuracoes() {
               novamente.
             </>
           )}
-        </p>
-        <p className="flex items-start gap-2">
-          <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-          <span>
-            Para trocar a senha, altere o valor do segredo <strong>APP_PASSWORD</strong> no Lovable
-            e publique. Ao trocar, todos os acessos abertos são encerrados e será preciso entrar
-            com a nova senha.
-          </span>
         </p>
         <button
           type="button"
