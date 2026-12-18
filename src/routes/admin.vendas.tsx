@@ -143,7 +143,14 @@ function VendasPage() {
                           <tr key={i} className={`border-t ${pendente ? "bg-destructive/10" : ""}`}>
                             <td className="py-1.5 pr-4 whitespace-nowrap">{p.date ? new Date(p.date).toLocaleDateString("pt-BR") : "—"}</td>
                             <td className="pr-4">{p.name}</td>
-                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{p.method || "—"}{p.bank ? ` (${p.bank})` : ""}</span></td>
+                            <td className="pr-4"><span className="inline-flex items-center gap-2">{p.brand && <BrandIcon brand={p.brand} />}{p.method || "—"}{p.bank ? ` (${p.bank})` : ""}
+                            {/pix/i.test(p.method) && (
+                              <span className="block text-xs text-muted-foreground">
+                                {p.installments && p.installments > 1 ? `a prazo · ${p.installments}x` : "à vista"}
+                                {p.feePct ? ` · taxa ${p.feePct.toLocaleString("pt-BR")}%` : ""}
+                                {p.feeValue ? ` (${formatBRL(p.feeValue)})` : ""}
+                              </span>
+                            )}</span></td>
                             <td className="pr-4">
                               {pendente ? (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">⚠ Pendente · {statusLabel[p.status] ?? p.status}</span>
