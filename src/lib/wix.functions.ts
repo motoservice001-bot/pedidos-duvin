@@ -694,7 +694,34 @@ export interface SalesReport {
   topProducts: { name: string; quantity: number; revenue: number }[];
   topCustomers: { name: string; email: string; orders: number; revenue: number }[];
   byPaymentStatus: { status: string; count: number }[];
-  payments: { date: string; name: string; total: number; status: string; method: string }[];
+  payments: { date: string; name: string; total: number; status: string; method: string; orderId: string }[];
+}
+
+async function fetchOrderPaymentMethod(siteId: string, orderId: string): Promise<string> {
+  try {
+    const res = await wixFetch(`/ecom/v1/payments/orders/${encodeURIComponent(orderId)}`, {
+      method: "GET",
+      siteId,
+    });
+    const payments = res.orderTransactions?.payments ?? [];
+    const methods = payments
+      .map((p: any) => {
+        const r = p.regularPaymentDetails;
+        if (!r) return p.giftcardPaymentDetails ? "Gift Card" : "";
+        const name =
+          r.paymentMethodName?.buyerLanguageName ??
+          r.paymentMethodName?.siteLanguageName ??
+          r.paymentMethod ??
+          "";
+        const brand = r.creditCardDetails?.brand;
+        const formatted = formatPaymentMethod(name);
+        return brand && formatted !== "—" ? `${formatted} (${brand})` : formatted;
+      })
+      .filter((m: string) => m && m !== "—");
+    return [...new Set(methods)].join(" + ") || "—";
+  } catch {
+    return "—";
+  }
 }
 
 export const getSalesReport = createServerFn({ method: "GET" })
@@ -723,6 +750,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
           total: Number(o.priceSummary?.total?.amount ?? 0) || 0,
           status: o.status === "CANCELED" ? "CANCELED" : status,
           method: getPaymentMethod(o),
+          orderId: o.id ?? "",
         });
         if (o.status === "CANCELED") { r.canceledCount++; continue; }
         const total = Number(o.priceSummary?.total?.amount ?? 0) || 0;
@@ -759,6 +787,14 @@ export const getSalesReport = createServerFn({ method: "GET" })
       r.topCustomers = [...customers.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
       r.byPaymentStatus = [...statuses.entries()].map(([status, count]) => ({ status, count }));
       r.payments.sort((a, b) => b.date.localeCompare(a.date));
+      const missing = r.payments.filter((p) => (!p.method || p.method === "—") && p.orderId);
+      for (let i = 0; i < missing.length; i += 10) {
+        await Promise.all(
+          missing.slice(i, i + 10).map(async (p) => {
+            p.method = await fetchOrderPaymentMethod(PRODUCTION_SITE_ID, p.orderId);
+          }),
+        );
+      }
       return { report: r, error: null };
     } catch (error) {
       return { report: null, error: toWixClientError(error) };
