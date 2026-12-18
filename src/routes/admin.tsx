@@ -6,6 +6,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { BellAlert } from "@/components/bell-alert";
 import { LoginGate } from "@/components/login-gate";
 import { sair } from "@/lib/auth.functions";
+import { encerrarSessao, tocarSessao } from "@/lib/login-log";
+import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -33,7 +35,20 @@ export const Route = createFileRoute("/admin")({
 function AdminLayout() {
   const sairFn = useServerFn(sair);
   const queryClient = useQueryClient();
+  useEffect(() => {
+    tocarSessao();
+    const t = setInterval(tocarSessao, 30000);
+    const aoEsconder = () => tocarSessao();
+    document.addEventListener("visibilitychange", aoEsconder);
+    window.addEventListener("pagehide", aoEsconder);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", aoEsconder);
+      window.removeEventListener("pagehide", aoEsconder);
+    };
+  }, []);
   const sairDoApp = async () => {
+    encerrarSessao();
     await sairFn();
     queryClient.clear();
     await queryClient.invalidateQueries({ queryKey: ["acesso"] });
