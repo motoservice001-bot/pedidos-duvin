@@ -3,6 +3,7 @@ import { FileDown } from "lucide-react";
 import { z } from "zod";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { BellAlert } from "@/components/bell-alert";
 import {
   SidebarInset,
   SidebarProvider,
@@ -32,13 +33,14 @@ function AdminLayout() {
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border bg-background/90 px-3 backdrop-blur print:hidden">
           <SidebarTrigger className="-ml-1" />
-          <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="mr-auto text-xs uppercase tracking-[0.18em] text-muted-foreground">
             Área administrativa
           </span>
+          <BellAlert />
           <button
             type="button"
             onClick={gerarPdf}
-            className="ml-auto inline-flex items-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm font-medium hover:bg-gold/20"
+            className="inline-flex items-center gap-2 rounded-md border border-gold/50 bg-gold/10 px-3 py-1.5 text-sm font-medium hover:bg-gold/20"
           >
             <FileDown className="h-4 w-4 text-gold" />
             Gerar PDF
