@@ -6,17 +6,17 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
+  "background_color": "#000000",
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "/icon-pb-v2.svg",
+      "src": "/icon-pb-v3.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/icon-pb-v2.svg",
+      "src": "/icon-pb-v3.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
