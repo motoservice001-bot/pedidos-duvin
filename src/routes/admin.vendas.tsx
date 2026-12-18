@@ -173,8 +173,6 @@ const brandIcons: Record<string, { slug: string; label: string }> = {
   master: { slug: "mastercard", label: "Mastercard" },
   amex: { slug: "americanexpress", label: "Amex" },
   americanexpress: { slug: "americanexpress", label: "Amex" },
-  elo: { slug: "elo", label: "Elo" },
-  hipercard: { slug: "hipercard", label: "Hipercard" },
   diners: { slug: "dinersclub", label: "Diners" },
   dinersclub: { slug: "dinersclub", label: "Diners" },
   discover: { slug: "discover", label: "Discover" },
