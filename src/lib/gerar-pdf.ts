@@ -1,6 +1,8 @@
 // Gera PDF da tela controlando a quebra de página: cada bloco (card, tabela,
 // gráfico) é renderizado separado e nunca é cortado no meio — se não couber
 // no restante da página, vai inteiro para a próxima.
+import { logoPontello } from "@/assets/logo";
+
 export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
     import("html2canvas-pro"),
@@ -11,7 +13,7 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
   const pageH = pdf.internal.pageSize.getHeight();
   const margin = 10;
   const usableW = pageW - margin * 2;
-  const usableH = pageH - margin * 2;
+  const usableH = pageH - margin - 26;
   const pxPerMm = el.offsetWidth / usableW;
   const maxBlockPx = usableH * pxPerMm;
 
@@ -30,7 +32,24 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
   };
   walk(el);
 
-  let y = margin;
+  // Cabeçalho em todas as páginas: logo + nome da loja.
+  const cabecalho = () => {
+    pdf.setFillColor(10, 10, 10);
+    pdf.rect(0, 0, pageW, 22, "F");
+    pdf.addImage(logoPontello, "JPEG", margin, 3, 16, 16);
+    pdf.setTextColor(201, 162, 39);
+    pdf.setFont("times", "bold");
+    pdf.setFontSize(16);
+    pdf.text("Pontello Du Vin", margin + 20, 11);
+    pdf.setTextColor(220, 220, 220);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.text("ERP — Dados da Loja Pontello Duvin", margin + 20, 16.5);
+    pdf.setTextColor(0, 0, 0);
+  };
+  const topo = 26;
+  cabecalho();
+  let y = topo;
   for (const block of blocks) {
     const canvas = await html2canvas(block, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
     const imgW = usableW;
@@ -38,26 +57,32 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
     if (imgH > usableH) {
       // Bloco maior que uma página (tabela muito longa): fatia em páginas.
       const img = canvas.toDataURL("image/png");
-      if (y > margin) {
+      if (y > topo) {
         pdf.addPage();
-        y = margin;
+        cabecalho();
+        y = topo;
       }
       let offset = 0;
       while (offset < imgH) {
-        pdf.addImage(img, "PNG", margin, margin - offset, imgW, imgH);
+        pdf.addImage(img, "PNG", margin, topo - offset, imgW, imgH);
         offset += usableH;
-        if (offset < imgH) pdf.addPage();
+        if (offset < imgH) {
+          pdf.addPage();
+          cabecalho();
+        }
       }
-      y = margin + (imgH % usableH || usableH);
+      y = topo + (imgH % usableH || usableH);
       if (y >= pageH - margin) {
         pdf.addPage();
-        y = margin;
+        cabecalho();
+        y = topo;
       }
       continue;
     }
     if (y + imgH > pageH - margin) {
       pdf.addPage();
-      y = margin;
+      cabecalho();
+      y = topo;
     }
     pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, y, imgW, imgH);
     y += imgH + (block.tagName === "TR" ? 0 : 4);
