@@ -57,7 +57,7 @@ function AdminLayout() {
     encerrarSessao();
     await sairFn();
     queryClient.clear();
-    await queryClient.invalidateQueries({ queryKey: ["acesso"] });
+    window.location.href = "https://www.pontelloduvin.com.br/";
   };
   return (
     <LoginGate>
