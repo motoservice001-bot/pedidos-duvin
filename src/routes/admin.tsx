@@ -64,12 +64,12 @@ function AdminLayout() {
     <SidebarProvider className="admin-shell" open={sidebarAberto} onOpenChange={setSidebarAberto} style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
+        <header className="sticky top-0 z-30 flex h-[4.5rem] items-center gap-3 border-b-2 border-gold/60 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 px-4 text-white shadow-md print:hidden">
           <SidebarTrigger className="-ml-1 h-12 w-12 shrink-0 text-white hover:bg-white/10 hover:text-gold [&_svg]:h-8 [&_svg]:w-8" />
           <img
             src={logoPontelloPB}
             alt="Pontello Du Vin"
-            className="h-11 w-11 shrink-0 rounded-full border border-gold/60 object-cover"
+            className="h-14 w-14 shrink-0 rounded-full border border-gold/60 object-cover"
           />
           <div className="mr-auto" />
           <BellAlert />
