@@ -1,7 +1,7 @@
 // Gera PDF da tela controlando a quebra de página: cada bloco (card, tabela,
 // gráfico) é renderizado separado e nunca é cortado no meio — se não couber
 // no restante da página, vai inteiro para a próxima.
-import { logoPontello } from "@/assets/logo";
+import { logoPontelloPB } from "@/assets/logo";
 
 export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
@@ -34,14 +34,17 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
 
   // Cabeçalho em todas as páginas: logo + nome da loja.
   const cabecalho = () => {
-    pdf.setFillColor(10, 10, 10);
+    pdf.setFillColor(255, 255, 255);
     pdf.rect(0, 0, pageW, 22, "F");
-    pdf.addImage(logoPontello, "JPEG", margin, 3, 16, 16);
-    pdf.setTextColor(201, 162, 39);
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.4);
+    pdf.line(margin, 22, pageW - margin, 22);
+    pdf.addImage(logoPontelloPB, "JPEG", margin, 3, 16, 16);
+    pdf.setTextColor(0, 0, 0);
     pdf.setFont("times", "bold");
     pdf.setFontSize(16);
     pdf.text("Pontello Du Vin", margin + 20, 11);
-    pdf.setTextColor(220, 220, 220);
+    pdf.setTextColor(70, 70, 70);
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(9);
     pdf.text("ERP — Dados da Loja Pontello Duvin", margin + 20, 16.5);
@@ -59,30 +62,24 @@ export async function gerarPdfDoElemento(el: HTMLElement, nomeArquivo: string) {
       const img = canvas.toDataURL("image/png");
       if (y > topo) {
         pdf.addPage();
-        cabecalho();
-        y = topo;
+        y = margin;
       }
       let offset = 0;
       while (offset < imgH) {
         pdf.addImage(img, "PNG", margin, topo - offset, imgW, imgH);
         offset += usableH;
-        if (offset < imgH) {
-          pdf.addPage();
-          cabecalho();
-        }
+        if (offset < imgH) pdf.addPage();
       }
       y = topo + (imgH % usableH || usableH);
       if (y >= pageH - margin) {
         pdf.addPage();
-        cabecalho();
-        y = topo;
+        y = margin;
       }
       continue;
     }
     if (y + imgH > pageH - margin) {
       pdf.addPage();
-      cabecalho();
-      y = topo;
+      y = margin;
     }
     pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, y, imgW, imgH);
     y += imgH + (block.tagName === "TR" ? 0 : 4);
