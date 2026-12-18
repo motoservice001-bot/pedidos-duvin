@@ -123,10 +123,41 @@ function VendasPage() {
 
             <Card id="pagamentos" className="scroll-mt-6">
               <CardHeader><CardTitle>Situação do pagamento</CardTitle></CardHeader>
-              <CardContent className="flex flex-wrap gap-3 text-sm">
-                {r.byPaymentStatus.map((s) => (
-                  <span key={s.status} className="rounded-full border px-3 py-1">{statusLabel[s.status] ?? s.status}: <b>{s.count}</b></span>
-                ))}
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap gap-3 text-sm">
+                  {r.byPaymentStatus.map((s) => (
+                    <span key={s.status} className="rounded-full border px-3 py-1">{statusLabel[s.status] ?? s.status}: <b>{s.count}</b></span>
+                  ))}
+                </div>
+                {(r.payments ?? []).length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Sem vendas no período.</p>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead className="text-left text-muted-foreground">
+                      <tr><th className="py-1.5 pr-4">Data da venda</th><th className="pr-4">Cliente</th><th className="pr-4">Forma de pagamento</th><th className="pr-4">Situação</th><th className="text-right">Valor</th></tr>
+                    </thead>
+                    <tbody>
+                      {(r.payments ?? []).map((p, i) => {
+                        const pendente = ["NOT_PAID", "PENDING", "PARTIALLY_PAID"].includes(p.status);
+                        return (
+                          <tr key={i} className={`border-t ${pendente ? "bg-destructive/10" : ""}`}>
+                            <td className="py-1.5 pr-4 whitespace-nowrap">{p.date ? new Date(p.date).toLocaleDateString("pt-BR") : "—"}</td>
+                            <td className="pr-4">{p.name}</td>
+                            <td className="pr-4">{p.method || "—"}</td>
+                            <td className="pr-4">
+                              {pendente ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">⚠ Pendente · {statusLabel[p.status] ?? p.status}</span>
+                              ) : (
+                                statusLabel[p.status] ?? p.status
+                              )}
+                            </td>
+                            <td className="text-right">{formatBRL(p.total)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
               </CardContent>
             </Card>
           </>

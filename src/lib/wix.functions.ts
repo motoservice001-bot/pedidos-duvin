@@ -694,6 +694,7 @@ export interface SalesReport {
   topProducts: { name: string; quantity: number; revenue: number }[];
   topCustomers: { name: string; email: string; orders: number; revenue: number }[];
   byPaymentStatus: { status: string; count: number }[];
+  payments: { date: string; name: string; total: number; status: string; method: string }[];
 }
 
 export const getSalesReport = createServerFn({ method: "GET" })
@@ -704,7 +705,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
       const r: SalesReport = {
         ordersCount: 0, paidCount: 0, canceledCount: 0, revenue: 0, paidRevenue: 0,
         discounts: 0, shipping: 0, avgTicket: 0, itemsSold: 0, currency: "BRL",
-        byDay: [], topProducts: [], topCustomers: [], byPaymentStatus: [],
+        byDay: [], topProducts: [], topCustomers: [], byPaymentStatus: [], payments: [],
       };
       const days = new Map<string, { revenue: number; orders: number; customers: { name: string; total: number }[] }>();
       const products = new Map<string, { quantity: number; revenue: number }>();
@@ -715,6 +716,14 @@ export const getSalesReport = createServerFn({ method: "GET" })
         if (o.currency) r.currency = o.currency;
         const status = o.paymentStatus ?? "UNKNOWN";
         statuses.set(status, (statuses.get(status) ?? 0) + 1);
+        const payContact = o.billingInfo?.contactDetails ?? {};
+        r.payments.push({
+          date: o.createdDate ?? "",
+          name: `${payContact.firstName ?? ""} ${payContact.lastName ?? ""}`.trim() || o.buyerInfo?.email || "Cliente",
+          total: Number(o.priceSummary?.total?.amount ?? 0) || 0,
+          status: o.status === "CANCELED" ? "CANCELED" : status,
+          method: getPaymentMethod(o),
+        });
         if (o.status === "CANCELED") { r.canceledCount++; continue; }
         const total = Number(o.priceSummary?.total?.amount ?? 0) || 0;
         r.revenue += total;
@@ -749,6 +758,7 @@ export const getSalesReport = createServerFn({ method: "GET" })
       r.topProducts = [...products.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
       r.topCustomers = [...customers.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
       r.byPaymentStatus = [...statuses.entries()].map(([status, count]) => ({ status, count }));
+      r.payments.sort((a, b) => b.date.localeCompare(a.date));
       return { report: r, error: null };
     } catch (error) {
       return { report: null, error: toWixClientError(error) };
