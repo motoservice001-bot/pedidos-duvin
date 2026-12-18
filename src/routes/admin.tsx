@@ -71,14 +71,7 @@ function AdminLayout() {
             alt="Pontello Du Vin"
             className="h-11 w-11 shrink-0 rounded-full border border-gold/60 object-cover"
           />
-          <div className="mr-auto min-w-0 leading-tight">
-            <p className="truncate font-serif text-lg font-semibold tracking-wide">
-              Pontello Du Vin <span className="text-gold">· ERP</span>
-            </p>
-            <p className="truncate text-[10px] uppercase tracking-[0.28em] text-white/55">
-              Área administrativa — {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
-            </p>
-          </div>
+          <div className="mr-auto" />
           <BellAlert />
           <button
             type="button"
